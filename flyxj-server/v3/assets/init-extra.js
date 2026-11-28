@@ -21,8 +21,12 @@ function initExtraFeatures(){
  $('periodMonth').onclick=()=>{state.financePeriod='monthly';renderFinance()};
  $('financeCsv').onclick=()=>{window.location.href='/api/finance.csv'};
  $('financeForm').onsubmit=async e=>{
-  e.preventDefault();await saveAndRefresh('/finance','PATCH',financeInputs(),'Order price & cost saved');
-  if(state.view==='finance')loadFinance();
+  e.preventDefault();
+  try{
+   const values=financeInputs();
+   await saveAndRefresh('/finance','PATCH',values,'Order costs saved');
+   if(state.view==='finance')loadFinance();
+  }catch(error){toast(error.message||'Please check the cost values',true)}
  };
  $('finishedForm').onsubmit=async e=>{
   e.preventDefault();
