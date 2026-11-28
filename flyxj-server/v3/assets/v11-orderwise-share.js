@@ -30,7 +30,7 @@
   const shell=node('section','fx10-pane fx11-shell');shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');
   const heading=node('header','fx10-heading'),title=node('div');
   title.append(node('small','','FLYXJ · USER B WHATSAPP'),node('h2','','Share Orders'),
-   node('p','','Choose Original Images, Quick Numbered Pack, WhatsApp Text, or one-by-one sharing.'));
+   node('p','','Every shared order includes reference, size, color and the saved delivery date.'));
   const close=node('button','fx10-close','×');close.type='button';close.setAttribute('aria-label','Close');
   close.onclick=()=>pane.remove();heading.append(title,close);
   const content=node('div','fx10-body'),rows=node('div','fx10-pack-rows'),status=node('p','fx10-feedback','Select the photos for each order.');
@@ -38,13 +38,13 @@
   const controls=node('div','fx11-step-buttons'),send=node('button','fx10-btn fx10-green','Prepare Order 1');
   const shareAll=node('button','fx10-btn fx10-muted','Original Images (WhatsApp may mix)');shareAll.type='button';
   const next=node('button','fx10-btn fx10-primary','Next Order');send.type='button';next.type='button';next.disabled=true;
-  const guide=node('p','fx10-warning','Share chooser: select WhatsApp, choose the recipient and send. Only then tap Next Order. WhatsApp may reorder images or omit captions; the info card and numbered filenames identify the order.');
+  const guide=node('p','fx10-warning','Share chooser: select WhatsApp, choose the recipient and send. Only then tap Next Order. WhatsApp may reorder media or omit captions; each numbered information card also shows the delivery date.');
   const progress=node('strong','fx11-progress','ORDER 01/'+String(orders.length).padStart(2,'0'));
   function refresh(){
    rows.replaceChildren();
    orders.forEach((o,i)=>{
     const row=node('div','fx10-pack-row'),num=node('b','fx10-number',String(i+1).padStart(2,'0')),info=node('div','fx10-pack-info');
-    info.append(node('strong','',o.reference+' · '+o.title),node('small','','SIZE '+o.size+' · COLOUR '+o.colour+' · QTY '+o.quantity));
+    info.append(node('strong','',o.reference+' · '+o.title),node('small','','SIZE '+o.size+' · COLOR '+o.colour+' · DELIVERY '+(window.FlyxjBatch?.deliveryLabel?.(o)||'Not set')));
     const picks=node('div','fx11-photo-picker'),indices=new Set(photos(o));
     if(!o.photoCount)picks.append(node('small','fx11-photo-title','No original photos for this order'));
     else {
@@ -154,7 +154,7 @@
    const signature=JSON.stringify(plans);
    const native=/FlyXJAndroid\/(?:10|1[1-9]|[2-9][0-9])/.test(navigator.userAgent)&&
      typeof window.FlyxjShare?.shareFiles==='function';
-   const message='FLYXJ ORDER-WISE PACK · '+orders.length+' ORDERS\n\n'+orders.map((o,i)=>caption(o,i+1,orders.length)).join('\n\n');
+   const message=orders.map((o,i)=>caption(o,i+1,orders.length)).join('\n\n');
    if(!native&&allReady?.signature===signature&&Date.now()-allReady.at<5*60000){
     try{
      if(!navigator.share)throw Error('Web sharing unavailable; use FlyXJ Android.');
