@@ -145,5 +145,5 @@
    prepared={key,files,at:Date.now()};status.textContent='Pack ready with current size, color and delivery dates. Tap Share numbered images again.';
   }catch(e){status.textContent='Share failed: '+e.message}finally{button.disabled=false}
  }
- window.FlyxjBatch={sync,clear:()=>{selected.clear();prepared=null;sync()},summary,shareDetails,shareReference,selected:()=>all(),openLegacy:show};
+ window.FlyxjBatch={sync,clear:()=>{selected.clear();prepared=null;sync()},summary,shareDetails,shareReference,deliveryLabel,selected:()=>all(),openLegacy:show};
 })();
