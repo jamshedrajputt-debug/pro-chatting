@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="/assets/v19-atelier-premium.css?v=flyxj-v19-20261128">
 <link rel="stylesheet" href="/assets/v20-delivery-table.css?v=flyxj-v20-20261128">
 <link rel="stylesheet" href="/assets/v21-luxe-sharing.css?v=flyxj-v21-20261128">
+<link rel="stylesheet" href="/assets/v23-emerald-champagne.css?v=flyxj-v23-20261128">
 <script defer src="/assets/flyxj-money-inputs.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/flyxj-money-dashboard.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/two-way-notifications.js?v=flyxj-v14-open-alert-20261128"></script>
@@ -35,6 +36,7 @@
 <script defer src="/assets/v10-batch-share.js?v=flyxj-v21-delivery-20261128"></script>
 <script defer src="/assets/v11-orderwise-share.js?v=flyxj-v21-delivery-20261128"></script>
 <script defer src="/assets/v13-command-center.js?v=flyxj-v16-unified-20261128"></script>
+<script defer src="/assets/v23-settings.js?v=flyxj-v23-20261128"></script>
 </head>
 <body>
 <div class="login-shell" id="loginShell">
@@ -65,6 +67,7 @@
         <button class="nav-link" type="button" data-nav="tracking"><span class="nav-symbol">◇</span> Tracking</button>
         <button class="nav-link" type="button" data-nav="finance"><span class="nav-symbol">▥</span> Finance & Profit</button>
         <button class="nav-link staff-only hidden" type="button" data-nav="team"><span class="nav-symbol">♙</span> Staff & Backup</button>
+        <button class="nav-link" type="button" data-nav="settings"><span class="nav-symbol">⚙</span> Settings</button>
       </nav>
       <div class="sidebar-bottom"><div class="sidebar-info"><span class="pulse"></span> Connected to FlyXJ server</div><button class="nav-link logout-link" id="logoutButton" type="button"><span class="nav-symbol">↪</span> Log out</button></div>
     </div>
@@ -94,6 +97,19 @@
         </div>
         <div class="chart-card"><div class="section-header"><div><h2>Profit performance</h2><p class="muted">Income, costs and real profit by period (PKR)</p></div><div class="period-switch"><button class="period-btn active" id="periodWeek" type="button">Weekly</button><button class="period-btn" id="periodMonth" type="button">Monthly</button></div></div><div id="profitChart" class="chart-host"></div><div class="chart-legend"><span class="lg-sales">Income</span><span class="lg-cost">Costs</span><span class="lg-profit">Gross profit</span></div></div>
         <div class="table-wide-wrapper"><div class="section-header"><h2>Per-order financial ledger</h2><span class="muted tiny" id="financeCount">0 priced orders</span></div><div class="ledger-scroll"><table class="ledger-table"><thead><tr><th>ORDER</th><th>DATE</th><th>COURIER / TRACKING</th><th>USER A NET EARNING PKR / USD</th><th>MAKING PKR / USD</th><th>SHIPPING PKR / USD</th><th>TOTAL COST PKR / USD</th><th>GROSS PROFIT PKR / USD</th><th>CUMULATIVE PROFIT PKR / USD</th></tr></thead><tbody id="financeRows"></tbody></table></div><p class="muted tiny" id="financeDisclaimer">Gross profit excludes marketplace fees, taxes and other expenses.</p></div>
+      </section>
+      <section class="fx23-settings hidden" id="settingsPanel" aria-label="FlyXJ settings">
+        <div class="fx23-settings-intro"><span class="fx23-kicker">PERSONAL WORKSPACE</span><h2>Settings</h2><p>Refine your workspace without changing any order, payment or tracking records.</p></div>
+        <div class="fx23-settings-grid">
+          <article class="fx23-setting-card"><div class="fx23-setting-icon">◐</div><div><h3>Appearance</h3><p>Emerald and Champagne Gold are the FlyXJ signature colours.</p></div>
+            <label for="fx23Theme">Display theme</label><select id="fx23Theme"><option value="light">Signature Ivory</option><option value="dark">Midnight Emerald</option></select>
+            <label for="fx23Density">Order layout</label><select id="fx23Density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
+          </article>
+          <article class="fx23-setting-card"><div class="fx23-setting-icon">♧</div><div><h3>Notifications</h3><p>Order, message and tracking updates in one inbox.</p></div><button type="button" class="btn btn-soft" id="fx23Inbox">Open notification inbox</button><button type="button" class="btn btn-soft" id="fx23Alerts">Enable device alerts</button><p class="fx23-settings-note" id="fx23NotificationStatus" aria-live="polite">Device alerts may require permission.</p></article>
+          <article class="fx23-setting-card"><div class="fx23-setting-icon">♙</div><div><h3>Account & security</h3><p>Private account and authenticated session.</p></div><p class="fx23-account-line" id="fx23Account">Signed in</p><button type="button" class="btn btn-soft" id="fx23SignOut">Sign out securely</button></article>
+          <article class="fx23-setting-card"><div class="fx23-setting-icon">▤</div><div><h3>Production tools</h3><p>Order sharing stays inside the orders workspace. Staff-only backup and account controls remain protected.</p></div><button type="button" class="btn btn-soft" id="fx23Orders">Go to orders</button><button type="button" class="btn btn-soft staff-only hidden" id="fx23Backup">Staff & Backup</button></article>
+        </div>
+        <p class="fx23-settings-footer">Display preferences are stored on this device only. Order and financial information remains on your FlyXJ server.</p>
       </section>
       <section class="team-panel hidden" id="teamPanel">
         <div class="panel-card"><h2>Staff accounts</h2><p class="muted">Create additional production staff logins. Do not send passwords in chat.</p><div id="teamAccounts"></div>
