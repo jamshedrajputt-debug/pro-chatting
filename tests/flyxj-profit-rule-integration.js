@@ -11,7 +11,11 @@ const original={id:1,title:'Existing user jacket',size:'M',colour:'Black',quanti
  shipping:{courier:'DHL',tracking_id:'DH-OLD'},shipped_quantity:1,image_files:[],messages:[],history:[],
  approval:{status:'approved'},customer_earning_pkr:60000,
  finance:{sale_pkr:60000,making_pkr:30000,shipping_pkr:15000,fx_pkr_per_usd:270,recognized_at:'2026-11-01T10:00:00Z'}};
-fs.writeFileSync(path.join(dataDir,'orders.json'),JSON.stringify([original]));
+const preliminary={...original,id:2,reference:'FXJ-2026-11-000002',status:'pending',
+ created_at:'2026-11-25T10:00:00Z',updated_at:'2026-11-25T10:00:00Z',
+ shipping:{courier:'',tracking_id:''},finance:{sale_pkr:null,making_pkr:null,shipping_pkr:null,fx_pkr_per_usd:null},
+ customer_earning_pkr:null};
+fs.writeFileSync(path.join(dataDir,'orders.json'),JSON.stringify([original,preliminary]));
 const port=18977,base='http://127.0.0.1:'+port;
 const proc=spawn(process.execPath,['flyxj-server/v3/server.js'],{
  cwd:path.join(__dirname,'..'),env:{...process.env,PORT:String(port),FLYXJ_DATA_DIR:dataDir,
@@ -63,10 +67,32 @@ async function run(){
  assert.equal((await req('/api/finance',b)).data.all_totals.profit_pkr,9000,'graph updates from USD earning');
  r=await req('/api/orders/1/customer-earning',a,'PATCH',{amount:'200',currency:'USD',fx_pkr_per_usd:'290'});
  assert.equal(r.status,400,'prevent conflicting order FX rate');
+ // Making cost is an independent partial save before shipping is known.
+ r=await req('/api/orders/2/finance',b,'PATCH',{making_pkr:12000});
+ assert.equal(r.status,200,'making cost saves alone, without shipping or FX');
+ assert.equal(r.data.order.finance.making_pkr,12000);
+ assert.equal(r.data.order.finance.shipping_pkr,null,'shipping remains genuinely unset');
+ assert.equal(r.data.order.finance.fx_pkr_per_usd,null,'FX can be entered later');
+ r=await req('/api/orders/2/finance',b,'PATCH',{shipping_pkr:3500,fx_pkr_per_usd:280});
+ assert.equal(r.status,200,'shipping and FX save later');
+ assert.equal(r.data.order.finance.making_pkr,12000,'later shipping save retains earlier making');
+ assert.equal(r.data.order.finance.shipping_pkr,3500);
+ assert.equal(r.data.order.finance.fx_pkr_per_usd,280);
+ r=await req('/api/orders/2/finance',b,'PATCH',{shipping_pkr:4200});
+ assert.equal(r.status,200);
+ assert.equal(r.data.order.finance.making_pkr,12000,'subsequent shipping edit never removes making');
+ assert.equal(r.data.order.finance.shipping_pkr,4200,'shipping updated correctly');
+ r=await req('/api/orders/2/finance',a,'PATCH',{making_pkr:5});
+ assert.equal(r.status,403,'User A cannot modify production costs');
+ r=await req('/api/orders/2/finance',b,'PATCH',{shipping_pkr:-4});
+ assert.equal(r.status,400,'invalid amounts rejected');
+ assert.equal((await req('/api/finance',b)).data.count,1,'incomplete/undelivered order does not inflate recognised profit');
  const stored=JSON.parse(fs.readFileSync(path.join(dataDir,'orders.json'),'utf8'));
  assert.equal(stored[0].finance.sale_pkr,60000,'selling price preserved');
  assert.equal(stored[0].finance.making_pkr,30000,'making preserved');
  assert.equal(stored[0].finance.shipping_pkr,15000,'shipping preserved');
+ assert.equal(stored[1].finance.making_pkr,12000,'making persisted across separate updates');
+ assert.equal(stored[1].finance.shipping_pkr,4200,'shipping persisted after making');
  assert.equal(stored[0].customer_earning_pkr,54000,'USD earning converted safely');
  console.log('PASS: Etsy net 60000 - making 30000 - shipping 15000 = real profit 15000; both graphs, USD conversion and rate validation work');
 }
