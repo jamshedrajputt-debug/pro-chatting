@@ -293,21 +293,22 @@ function navigate(view,{fromHistory=false}={}){
     }catch(e){}
   }
   $('sidebar').classList.remove('open');
-  const names={overview:'Overview',orders:'All orders',tracking:'Shipment tracking',finance:'Finance & Profit',team:'Staff & Backup'};
+  const names={overview:'Overview',orders:'All orders',tracking:'Shipment tracking',finance:'Finance & Profit',team:'Staff & Backup',settings:'Settings'};
   $('breadcrumb').textContent=names[view];
   $('viewHeading').textContent=names[view];
-  $('viewSubtitle').textContent=({overview:'Your orders, progress and updates in one place.',orders:'Search, review and manage every dress order.',tracking:'Track outgoing parcels and returns.',finance:'Per-order PKR and USD costs, sales, cumulative gross profit.',team:'Manage production accounts and protect your data.'})[view]||'';
+  $('viewSubtitle').textContent=({overview:'Your orders, progress and updates in one place.',orders:'Search, review and manage every dress order.',tracking:'Track outgoing parcels and returns.',finance:'Per-order PKR and USD costs, sales, cumulative gross profit.',team:'Manage production accounts and protect your data.',settings:'Appearance, notifications and account preferences.'})[view]||'';
   $('listHeading').textContent=view==='overview'?'Recent orders':view==='orders'?'All dress orders':'Tracking & shipments';
   $('listSubtitle').textContent=view==='overview'?'Follow the latest order activity':view==='orders'?'All the orders available to your account':'Orders with shipment activity';
   $('showAllButton').classList.toggle('hidden',view!=='overview');
-  $('ordersContent').classList.toggle('hidden',view==='finance'||view==='team');
-  $('statsGrid').classList.toggle('hidden',view==='finance'||view==='team');
+  $('ordersContent').classList.toggle('hidden',view==='finance'||view==='team'||view==='settings');
+  $('statsGrid').classList.toggle('hidden',view==='finance'||view==='team'||view==='settings');
   $('financePanel').classList.toggle('hidden',view!=='finance');
   $('teamPanel').classList.toggle('hidden',view!=='team');
+  $('settingsPanel').classList.toggle('hidden',view!=='settings');
   if(view==='finance')loadFinance();
   if(view==='team')loadTeam();
   for(const nav of document.querySelectorAll('[data-nav]'))nav.classList.toggle('active',nav.dataset.nav===view);
-  if(view!=='finance'&&view!=='team')renderOrders();
+  if(view!=='finance'&&view!=='team'&&view!=='settings')renderOrders();
   if(window.FlyxjV8)window.FlyxjV8.sync();
 }
 function openDrawer(id){
