@@ -15,8 +15,11 @@
   }
   function preview(){
    const p=pkr(),r=currentRate();
-   if(caption)caption.textContent=p===null?'Enter a valid amount (USD also needs an FX rate)':
-    (Number.isFinite(r)&&r>0?'USD 
+   if(caption){
+    caption.textContent=p===null?'Enter a valid amount (USD also needs an FX rate)':
+     Number.isFinite(r)&&r>0?'USD '+formatted(p/r)+' = PKR '+formatted(p)+' · Rate '+formatted(r):
+      'PKR '+formatted(p)+' saved independently · FX rate can be added later';
+   }
    return p;
   }
   unit.addEventListener('change',()=>{
