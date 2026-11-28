@@ -1,7 +1,7 @@
 name: FLYXJ V10 ordered batch sharing and notification safety
 on:
   push:
-    branches: [flyxj-v10-batch-sharing-notifications-20261128, flyxj-v10-batch-fresh-details-fix, flyxj-v11-order-wise-whatsapp, flyxj-v12-all-orders-one-share, flyxj-v13-professional-notifications, flyxj-v14-sequence-notify-polish, flyxj-v15-image-sequence, flyxj-v16-unified-workspace-cleanup, flyxj-v17-remove-exact-only, flyxj-v18-short-share-text-refs, flyxj-v19-luxury-dashboard-design, flyxj-v20-delivery-dates-luxury-table, flyxj-v21-shared-delivery-luxe]
+    branches: [flyxj-v10-batch-sharing-notifications-20261128, flyxj-v10-batch-fresh-details-fix, flyxj-v11-order-wise-whatsapp, flyxj-v12-all-orders-one-share, flyxj-v13-professional-notifications, flyxj-v14-sequence-notify-polish, flyxj-v15-image-sequence, flyxj-v16-unified-workspace-cleanup, flyxj-v17-remove-exact-only, flyxj-v18-short-share-text-refs, flyxj-v19-luxury-dashboard-design, flyxj-v20-delivery-dates-luxury-table, flyxj-v21-shared-delivery-luxe, flyxj-v22-save-making-separately]
   workflow_dispatch:
 jobs:
   regression:
@@ -21,3 +21,4 @@ jobs:
       - run: node tests/flyxj-v6-check.js
       - run: node tests/flyxj-v6-integration.js
       - run: node tests/flyxj-profit-rule-integration.js
+      - run: node tests/flyxj-v22-partial-costs-ui.js

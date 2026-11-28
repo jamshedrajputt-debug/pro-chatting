@@ -9,13 +9,17 @@
   const currentRate=()=>Number(rate.value);
   function pkr(){
    const n=Number(amount.value),r=currentRate();
-   if(amount.value===''||!Number.isFinite(n)||n<0||!Number.isFinite(r)||r<=0)return null;
+   if(amount.value===''||!Number.isFinite(n)||n<0)return null;
+   if(unit.value==='USD'&&(!Number.isFinite(r)||r<=0))return null;
    return round(unit.value==='USD'?n*r:n);
   }
   function preview(){
    const p=pkr(),r=currentRate();
-   if(caption)caption.textContent=p===null?'Enter amount and order PKR/USD exchange rate':
-    'USD $'+formatted(p/r)+' = PKR '+formatted(p)+' · Rate '+formatted(r);
+   if(caption){
+    caption.textContent=p===null?'Enter a valid amount (USD also needs an FX rate)':
+     Number.isFinite(r)&&r>0?'USD '+formatted(p/r)+' = PKR '+formatted(p)+' · Rate '+formatted(r):
+      'PKR '+formatted(p)+' saved independently · FX rate can be added later';
+   }
    return p;
   }
   unit.addEventListener('change',()=>{
@@ -32,7 +36,7 @@
   function load(amountPkr,rateValue){
    if(rateValue!=null&&Number(rateValue)>0)rate.value=rateValue;
    if(amountPkr===null||amountPkr===undefined||amountPkr===''){
-    amount.value='';unit.value='USD';
+    amount.value='';unit.value='PKR';
    }else{
     amount.value=String(round(amountPkr));unit.value='PKR';
    }
@@ -41,4 +45,4 @@
   return {pkr,preview,load,payload:()=>({amount:amount.value,currency:unit.value,fx_pkr_per_usd:rate.value})};
  }
  window.FlyxjCurrency={connect,round,formatted};
-})();
+})()

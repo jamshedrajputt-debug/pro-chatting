@@ -82,8 +82,15 @@
     form.onsubmit=e=>{
      e.preventDefault();
      const making=makingMoney.pkr(),shipping=shippingMoney.pkr();
-     if(making===null||shipping===null)return notice(form,'Enter making, shipping and a valid FX rate',true);
-     save(form,'/finance',{making_pkr:making,shipping_pkr:shipping,fx_pkr_per_usd:rate.value});
+     const rawMaking=field(form,'making_pkr').value,rawShipping=field(form,'shipping_pkr').value;
+     if(rawMaking!==''&&making===null)return notice(form,'Enter valid making cost (USD requires FX rate)',true);
+     if(rawShipping!==''&&shipping===null)return notice(form,'Enter valid shipping cost (USD requires FX rate)',true);
+     const payload={};
+     if(making!==null)payload.making_pkr=making;
+     if(shipping!==null)payload.shipping_pkr=shipping;
+     if(rate.value!==''&&Number(rate.value)>0)payload.fx_pkr_per_usd=rate.value;
+     if(!Object.keys(payload).length)return notice(form,'Enter making or shipping cost first',true);
+     save(form,'/finance',payload);
     };
     sf.onsubmit=e=>{
      e.preventDefault();
