@@ -12,10 +12,17 @@
    return 'FXJ-'+date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(id).padStart(6,'0');
   return o.reference||'FXJ-'+String(o.id).padStart(6,'0');
  };
- const shareDetails=o=>'Reference: '+shareReference(o)+'\nSize: '+(o.size||'Not set')+'\nColor: '+(o.colour||'Not set');
+ const deliveryLabel=o=>{
+  const date=o.expectedDate||o.expected_date||'';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return 'Not set';
+  const d=new Date(date+'T00:00:00Z');
+  return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===date
+   ?new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(d):'Not set';
+ };
+ const shareDetails=o=>'Reference: '+shareReference(o)+'\nSize: '+(o.size||'Not set')+'\nColor: '+(o.colour||'Not set')+'\nDelivery Date: '+deliveryLabel(o);
  const record=o=>({id:o.id,createdAt:o.created_at||'',reference:o.reference||'FXJ-'+o.id,title:o.title||'Order',
     size:o.size||'Not set',colour:o.colour||'Not set',quantity:o.quantity||1,status:o.status||'pending',
-    photoCount:Array.isArray(o.photos)?o.photos.length:0,updatedAt:o.updated_at||''});
+    photoCount:Array.isArray(o.photos)?o.photos.length:0,expectedDate:o.expected_date||'',updatedAt:o.updated_at||''});
  function summary(items){return items.map(shareDetails).join('\n\n');}
  function sync(){
   const body=document.getElementById('orderRows');if(!body)return;
@@ -64,7 +71,7 @@
   const pane=E('section','fx10-pane');pane.setAttribute('role','dialog');pane.setAttribute('aria-modal','true');
   const header=E('header','fx10-heading'),left=E('div');
   left.append(E('small','','FLYXJ V10 · USER B DISPATCH'),E('h2','','Sequential order pack'),
-    E('p','','Images show 01/06, order reference, SIZE, COLOUR and quantity.'));
+    E('p','','Each order includes its reference, size, color and customer delivery date.'));
   const close=E('button','fx10-close','×');close.type='button';close.onclick=()=>mask.remove();close.setAttribute('aria-label','Close');
   header.append(left,close);pane.append(header);
   const main=E('div','fx10-body'),rows=E('div','fx10-pack-rows'),preview=E('pre','fx10-preview');
@@ -82,14 +89,14 @@
    catch{status.textContent='Clipboard unavailable: use WhatsApp text pack';}
   };
   buttons.append(images,whatsapp,copy);
-  const warning=E('p','fx10-warning','WhatsApp may not show a caption with multiple images. The order sequence, SIZE, COLOUR and quantity are printed directly on each image.');
+  const warning=E('p','fx10-warning','WhatsApp may not show a caption with multiple images. The order reference, SIZE, COLOR and DELIVERY DATE are printed directly on each image.');
   main.append(rows,E('h3','','WhatsApp message preview'),preview,warning,status,buttons);pane.append(main);mask.append(pane);
   document.body.append(mask);mask.onclick=e=>{if(e.target===mask)mask.remove()};close.focus();
   function redraw(){
    rows.replaceChildren();const items=all();preview.textContent=summary(items);
    items.forEach((o,i)=>{
     const row=E('div','fx10-pack-row'),num=E('b','fx10-number',String(i+1).padStart(2,'0')),info=E('div','fx10-pack-info');
-    info.append(E('strong','',o.reference+' · '+o.title),E('small','','SIZE '+o.size+'  •  COLOUR '+o.colour+'  •  Qty '+o.quantity));
+    info.append(E('strong','',o.reference+' · '+o.title),E('small','','SIZE '+o.size+'  •  COLOR '+o.colour+'  •  DELIVERY '+deliveryLabel(o)));
     const move=E('div','fx10-pack-move');
     for(const direction of [-1,1]){
      const b=E('button','fx10-move',direction<0?'↑':'↓');b.type='button';b.disabled=i+direction<0||i+direction>=items.length;
@@ -135,8 +142,8 @@
     files.push(new File([await r.blob()],t.filename,{type:'image/png'}));}
    if(navigator.canShare&&!navigator.canShare({files}))throw Error('Browser cannot share this many images.');
    if(JSON.stringify(all())!==key)throw Error('Order details changed while preparing photos. Please share again.');
-   prepared={key,files,at:Date.now()};status.textContent='Pack ready with current sizes, colours and quantities. Tap Share numbered images again.';
+   prepared={key,files,at:Date.now()};status.textContent='Pack ready with current size, color and delivery dates. Tap Share numbered images again.';
   }catch(e){status.textContent='Share failed: '+e.message}finally{button.disabled=false}
  }
- window.FlyxjBatch={sync,clear:()=>{selected.clear();prepared=null;sync()},summary,shareDetails,shareReference,selected:()=>all(),openLegacy:show};
+ window.FlyxjBatch={sync,clear:()=>{selected.clear();prepared=null;sync()},summary,shareDetails,shareReference,deliveryLabel,selected:()=>all(),openLegacy:show};
 })();

@@ -1,0 +1,43 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const sharp=require('sharp');
+const root=path.join(__dirname,'../flyxj-server/v3');
+const read=x=>fs.readFileSync(path.join(root,x),'utf8');
+const js=read('assets/v10-batch-share.js'),wise=read('assets/v11-orderwise-share.js'),server=read('server.js'),
+ pdf=read('ordered-share-pdf.js'),html=read('index.html'),css=read('assets/v21-luxe-sharing.css');
+assert.doesNotThrow(()=>new vm.Script(js));
+assert.doesNotThrow(()=>new vm.Script(wise));
+assert.doesNotThrow(()=>new vm.Script(server));
+assert.match(html,/v21-luxe-sharing\.css/);
+assert.match(html,/v21-delivery-20261128/);
+assert.match(js,/expectedDate:o\.expected_date\|\|''/);
+assert.match(js,/Delivery Date: /);
+assert.match(js,/deliveryLabel/);
+assert.match(wise,/FlyxjBatch\?\.shareDetails/);
+assert.match(wise,/DELIVERY /);
+assert.match(server,/deliveryDate:\/\^\\d\{4\}/);
+assert.match(pdf,/DELIVERY: /);
+const batch=js.match(/ const shareReference=o=>\{[\s\S]*?\n \};\n const deliveryLabel=o=>\{[\s\S]*?\n \};\n const shareDetails=o=>[\s\S]*?;\n const record=o=>\(\{[\s\S]*?\}\);/);
+assert.ok(batch,'share functions found and kept together');
+const input={id:27,created_at:'2026-11-28T09:00:00.000Z',reference:'FXJ-2026-000027',size:'XL',colour:'Black',expected_date:'2026-12-18',photos:[]};
+const context=vm.createContext({Intl,Date,Number,String,Array});
+const code=batch[0]+'\n({shareReference,deliveryLabel,shareDetails,record})';
+const helpers=vm.runInContext(code,context);
+const summary=helpers.shareDetails(helpers.record(input));
+assert.equal(summary,'Reference: FXJ-2026-11-000027\nSize: XL\nColor: Black\nDelivery Date: 18 Dec 2026');
+const unknown=helpers.shareDetails(helpers.record({...input,expected_date:''}));
+assert.ok(unknown.endsWith('Delivery Date: Not set'),'missing date not fabricated');
+assert.ok(!/Quantity:|Status:|Product:/.test(summary),'no extra text added');
+const invalid=helpers.shareDetails(helpers.record({...input,expected_date:'2026-02-31'}));
+assert.ok(invalid.endsWith('Delivery Date: Not set'),'invalid date not sent');
+const {makerCollage,svgCaption}=require('../flyxj-server/v3/maker-compose.js');
+const svg=svgCaption('XL','Black','FXJ-2026-11-000027','01/02','QTY 2','18 Dec 2026').toString();
+for(const k of ['DELIVERY: 18 Dec 2026','FXJ-2026-11-000027','SIZE','COLOR','#c9a877','#19483f'])
+ assert.ok(svg.includes(k),'luxury image includes '+k);
+(async()=>{
+ const image=await sharp({create:{width:90,height:130,channels:3,background:'#a2bcaf'}}).jpeg().toBuffer();
+ const output=await makerCollage([image],{size:'XL',colour:'Black',orderLabel:'FXJ-2026-11-000027',sequence:'01/02',deliveryDate:'18 Dec 2026'});
+ const meta=await sharp(output).metadata();
+ assert.equal(meta.format,'jpeg');assert.equal(meta.width,1200);assert.equal(meta.height,1400);
+ console.log('PASS V21 delivery date in all outgoing text and image packs; polished visual layout; no fake dates');
+})().catch(e=>{console.error(e);process.exitCode=1});

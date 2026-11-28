@@ -820,7 +820,9 @@ app.post('/api/orders/:id/mobile-file',auth,csrf,async(req,res)=>{
    const sharp=require('sharp');
    const jpg=await require('./maker-compose.js').makerCollage(photos,{size:o.size,colour:o.colour,
      orderLabel:kind==='batch-maker'?ref(o):'',sequence:kind==='batch-maker'?String(batchIndex).padStart(2,'0')+'/'+String(batchTotal).padStart(2,'0'):'',
-     quantity:kind==='batch-maker'?'QTY '+o.quantity:''});
+     quantity:kind==='batch-maker'?'QTY '+o.quantity:'',
+     deliveryDate:/^\d{4}-\d{2}-\d{2}$/.test(o.expected_date||'')?
+      new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(o.expected_date+'T00:00:00Z')):'Not set'});
    bytes=await sharp(jpg).png({compressionLevel:9}).toBuffer();
    if(bytes.length>12*1024*1024)throw Error('Combined image is too large for mobile download');
    filename=(kind==='batch-maker'?String(batchIndex).padStart(2,'0')+'-OF-'+String(batchTotal).padStart(2,'0')+'-'+(req.body?.cardLast===true?'99-':''):'')+ref(o)+(kind==='batch-maker'&&req.body?.cardLast===true?'-ORDER-DETAILS':'-MAKER-IMAGE')+'.png';mime='image/png';

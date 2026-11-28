@@ -10,20 +10,22 @@ function panelSvg(order,index,total,photoCount){
  const label=esc(order.reference||('FXJ-'+order.id));
  const size=esc(order.size||'Not set'),colour=esc(order.colour||'Not set'),qty=esc(order.quantity||1);
  const title=esc(order.title||'Custom order'),status=esc(String(order.status||'pending').replace(/_/g,' '));
+ const due=typeof order.expected_date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(order.expected_date)?order.expected_date:'';
+ const delivery=esc(due||'Not set');
  return Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700">'+
-  '<rect width="1200" height="1700" fill="#f1f6f9"/>'+
-  '<rect width="1200" height="190" fill="#102c42"/><rect width="1200" height="9" fill="#18a28f"/>'+
+  '<rect width="1200" height="1700" fill="#f9f8f3"/>'+
+  '<rect width="1200" height="190" fill="#112b37"/><rect width="1200" height="9" fill="#c9a877"/>'+
   '<text x="58" y="67" font-family="Arial,sans-serif" font-size="34" fill="#91e1d1" font-weight="bold">FLYXJ · ORDER STUDIO</text>'+
   '<text x="58" y="138" font-family="Arial,sans-serif" font-size="45" fill="#ffffff" font-weight="bold">'+label+'</text>'+
   '<text x="1020" y="105" font-family="Arial,sans-serif" font-size="31" fill="#ffffff" text-anchor="middle">'+
   String(index).padStart(2,'0')+' / '+String(total).padStart(2,'0')+'</text>'+
   '<text x="54" y="240" font-family="Arial,sans-serif" fill="#507187" font-size="25">ORIGINAL REFERENCE PHOTOS · '+photoCount+' SELECTED</text>'+
-  '<rect x="35" y="1444" width="1130" height="223" rx="22" fill="#ffffff" stroke="#cfdee6" stroke-width="3"/>'+
+  '<rect x="35" y="1444" width="1130" height="223" rx="22" fill="#fffefa" stroke="#d4bd93" stroke-width="3"/>'+
   '<rect x="35" y="1444" width="11" height="223" rx="5" fill="#118f80"/>'+
   '<text x="77" y="1505" font-family="Arial,sans-serif" font-weight="bold" font-size="32" fill="#12364e">'+title+'</text>'+
   '<text x="77" y="1564" font-family="Arial,sans-serif" font-weight="bold" font-size="29" fill="#173e58">SIZE: '+size+'</text>'+
   '<text x="650" y="1564" font-family="Arial,sans-serif" font-weight="bold" font-size="29" fill="#173e58">COLOUR: '+colour+'</text>'+
-  '<text x="77" y="1620" font-family="Arial,sans-serif" font-size="27" fill="#315872">QUANTITY: '+qty+'  ·  STATUS: '+status+'</text>'+
+  '<text x="77" y="1620" font-family="Arial,sans-serif" font-size="27" font-weight="bold" fill="#136757">DELIVERY: '+delivery+'</text>'+
   '<text x="58" y="1683" font-family="Arial,sans-serif" font-size="19" fill="#547084">Production reference · Order '+index+' of '+total+' · Details belong to photos above</text>'+
  '</svg>');
 }
