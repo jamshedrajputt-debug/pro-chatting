@@ -128,11 +128,21 @@ function validFinance(f) {
  return !!f&&['making_pkr','shipping_pkr','fx_pkr_per_usd'].every(k=>f[k]!=null&&String(f[k]).trim()!==''&&Number.isFinite(Number(f[k]))&&Number(f[k])>=0&&Number(f[k])<=1e9)&&Number(f.fx_pkr_per_usd)>0;
 }
 function normalizeFinance(body,old){
- if(!validFinance(body))return null;
- const f={updated_at:now(),recognized_at:old?.recognized_at||null};
- for(const k of ['making_pkr','shipping_pkr','fx_pkr_per_usd'])f[k]=Math.round(Number(body[k])*100)/100;
- // Retain legacy selling prices for history, but they have no role in profit.
- f.sale_pkr=old?.sale_pkr??null;
+ if(!body||typeof body!=='object'||Array.isArray(body))return null;
+ const f={...financeDefault(),...(old||{}),updated_at:now()};
+ let changed=false;
+ for(const k of ['making_pkr','shipping_pkr','fx_pkr_per_usd']){
+  if(!Object.hasOwn(body,k))continue; // untouched cost must never be overwritten
+  const value=body[k];
+  if(value===null||value===''){
+   // A blank field means "not entered yet", never erase an earlier saved value.
+   continue;
+  }
+  const n=Number(value),cap=k==='fx_pkr_per_usd'?1e6:1e9;
+  if(!Number.isFinite(n)||n<0||n>cap||(k==='fx_pkr_per_usd'&&n<=0))return null;
+  f[k]=Math.round(n*100)/100;changed=true;
+ }
+ if(!changed)return null;
  return f;
 }
 function financeRow(o){
@@ -1052,11 +1062,14 @@ app.patch('/api/orders/:id/finance',auth,csrf,async(req,res)=>{
  if(req.user.role!=='staff')return err(res,403,'Staff only');
  const o=loadOrder(req,res);if(!o)return;
  const f=normalizeFinance(req.body,o.finance);
- if(!f)return err(res,400,'Enter making and shipping PKR costs and PKR/USD rate');
+ if(!f)return err(res,400,'Enter a valid making cost, shipping cost or exchange rate');
+ if(isShipped(o)&&!validFinance(f))return err(res,400,'Shipped orders require both costs and an FX rate');
  if(isShipped(o)&&!f.recognized_at)f.recognized_at=now();
+ const before=structuredClone(o.finance||financeDefault());
  o.finance=f;
- history(o,req.user.username,'Making and shipping costs updated','finance');
- try{await save();pushOrder(o,'finance','Making and shipping costs updated');res.json({order:publicOrder(o)})}catch{err(res,500,'Pricing save failed')}
+ history(o,req.user.username,'Order costs saved','finance');
+ try{await save();pushOrder(o,'finance','Order costs saved');res.json({order:publicOrder(o)})}
+ catch{ o.finance=before;err(res,500,'Pricing save failed') }
 });
 
 
