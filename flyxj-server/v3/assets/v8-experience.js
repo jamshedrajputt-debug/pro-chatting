@@ -89,6 +89,7 @@ function moreMenu(){
  const ui=modal('FLYXJ Quick Menu','Tools for your daily work.');
  const buttons=el('div','fx8-button-row');ui.body.append(buttons);
  for(const [title,fn] of [
+  ['Appearance & Settings',()=>navigate('settings')],
   ['Enable phone notifications',()=>window.FlyxjNotifications?.permission()],
   ['App Health Centre',health],
   ['Files Centre',filesCentre],
@@ -100,7 +101,7 @@ function moreMenu(){
   if(title==='Staff & Backup'&&!isStaff())continue;
   buttons.append(actionBtn(title,()=>{ui.hide();fn()}))
  }
- const p=el('p','fx8-mini-caption','V13 web dashboard features load in your current FlyXJ Android WebView. New native Android features require a separately built and signed APK.');
+ const p=el('p','fx8-mini-caption','FlyXJ Studio · Secure production workspace');
  ui.body.append(p);
 }
 function filesCentre(){
