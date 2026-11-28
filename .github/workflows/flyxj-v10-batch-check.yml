@@ -21,3 +21,4 @@ jobs:
       - run: node tests/flyxj-v6-check.js
       - run: node tests/flyxj-v6-integration.js
       - run: node tests/flyxj-profit-rule-integration.js
+      - run: node tests/flyxj-v22-partial-costs-ui.js
