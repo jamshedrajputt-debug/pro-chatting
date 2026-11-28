@@ -23,8 +23,16 @@
  function costs(){
   if(!controls)return null;
   const making=controls.making.pkr(),shipping=controls.shipping.pkr();
-  if(making===null||shipping===null)return null;
-  return {making_pkr:making,shipping_pkr:shipping,fx_pkr_per_usd:elem('usdRate').value};
+  const rawMaking=elem('makingPkr').value,rawShipping=elem('shippingPkr').value;
+  if(rawMaking!==''&&making===null)throw Error('Making cost: enter a valid amount and FX rate if USD');
+  if(rawShipping!==''&&shipping===null)throw Error('Shipping cost: enter a valid amount and FX rate if USD');
+  const result={};
+  if(making!==null)result.making_pkr=making;
+  if(shipping!==null)result.shipping_pkr=shipping;
+  const fx=elem('usdRate').value;
+  if(fx!==''&&Number(fx)>0)result.fx_pkr_per_usd=fx;
+  if(!Object.keys(result).length)throw Error('Enter making cost or shipping cost to save');
+  return result;
  }
  window.FlyxjDashboardMoney={init,earning,costs};
 })();
