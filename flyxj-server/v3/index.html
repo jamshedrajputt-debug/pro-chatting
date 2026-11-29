@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#102c37">
+<meta name="theme-color" content="#0B5042">
 <link rel="icon" type="image/svg+xml" href="/assets/flyxj-mark.svg?v=19">
 <meta name="apple-mobile-web-app-title" content="FlyXJ Studio">
 <meta name="application-name" content="FlyXJ Studio">
@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/assets/v20-delivery-table.css?v=flyxj-v20-20261128">
 <link rel="stylesheet" href="/assets/v21-luxe-sharing.css?v=flyxj-v21-20261128">
 <link rel="stylesheet" href="/assets/v23-emerald-champagne.css?v=flyxj-v23-20261128">
+<link rel="stylesheet" href="/assets/v25-ultra-pro-max.css?v=flyxj-v25-20261129">
 <script defer src="/assets/flyxj-money-inputs.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/flyxj-money-dashboard.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/two-way-notifications.js?v=flyxj-v14-open-alert-20261128"></script>
@@ -37,6 +38,7 @@
 <script defer src="/assets/v11-orderwise-share.js?v=flyxj-v21-delivery-20261128"></script>
 <script defer src="/assets/v13-command-center.js?v=flyxj-v16-unified-20261128"></script>
 <script defer src="/assets/v23-settings.js?v=flyxj-v23-20261128"></script>
+<script defer src="/assets/v25-ultra-pro-max.js?v=flyxj-v25-20261129"></script>
 </head>
 <body>
 <div class="login-shell" id="loginShell">
@@ -79,7 +81,26 @@
     <main class="page-content">
       <div class="page-intro"><div><div class="eyebrow dark">FLYXJ · PRODUCTION CONTROL CENTRE</div><h1 id="viewHeading">Overview</h1><p class="muted" id="viewSubtitle">Your orders, progress and updates in one place.</p></div>
         <button type="button" class="btn btn-primary" id="addOrderButton"><span class="plus">+</span> New order</button></div>
-      <div class="notice"><span class="notice-icon">!</span> <span><strong>Data protection.</strong> Order records are stored in your configured private storage when connected. Keep regular encrypted backups; check the live storage status below.</span></div>
+      <details class="fx25-data-notice"><summary><span class="fx25-notice-dot" aria-hidden="true">✓</span> Your private business workspace <span class="fx25-notice-end">Data &amp; backup details</span></summary><p>Order records are stored in your configured private storage when connected. Keep regular encrypted backups; check the live storage status in Staff &amp; Backup.</p></details>
+      <section class="fx25-hero" id="fx25Hero" aria-label="Production focus">
+        <div class="fx25-hero-copy">
+          <span class="fx25-kicker"><span class="fx25-sparkle" aria-hidden="true">✦</span> FLYXJ · ATELIER OPERATIONS</span>
+          <h2>Every order.<br><em>Beautifully in control.</em></h2>
+          <p>Production, delivery and business performance in one refined workspace.</p>
+          <div class="fx25-hero-actions">
+            <button type="button" class="btn fx25-hero-button" id="fx25GoOrders">Explore orders <span aria-hidden="true">↗</span></button>
+            <button type="button" class="btn fx25-hero-secondary" id="fx25GoTracking">Track shipments</button>
+          </div>
+        </div>
+        <div class="fx25-focus" aria-live="polite" aria-label="Upcoming delivery dates">
+          <div class="fx25-focus-top"><span>DELIVERY WATCHLIST</span><span class="fx25-focus-icon" aria-hidden="true">✧</span></div>
+          <strong class="fx25-focus-count" id="fx25DueCount">—</strong>
+          <span class="fx25-focus-subtitle">Orders due in the next 7 days</span>
+          <div class="fx25-focus-divider"></div>
+          <div class="fx25-focus-list" id="fx25DueList"><span class="fx25-focus-empty">Loading order deadlines…</span></div>
+          <button type="button" class="fx25-focus-link" id="fx25SeeAll">View all orders <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
       <section class="stats-grid" id="statsGrid" aria-label="Order statistics">
         <div class="stat-card"><div class="stat-label">Total orders <span class="stat-icon indigo">▣</span></div><strong id="statTotal">—</strong><small>All submitted orders</small></div>
         <div class="stat-card"><div class="stat-label">Active orders <span class="stat-icon gold">◉</span></div><strong id="statActive">—</strong><small>Currently being processed</small></div>
