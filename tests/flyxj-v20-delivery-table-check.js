@@ -20,7 +20,7 @@ assert.match(server,/expected_date:o\.expected_date\|\|''/,'server preserves del
 assert.match(css,/fx20-delivery-badge/);
 assert.match(css,/@media\(max-width:600px\)/);
 assert.match(ui,/\/assets\/v20-delivery-table\.css\?v=flyxj-v20/,'premium style included');
-assert.match(ui,/\/assets\/app\.js\?v=flyxj-v(?:20-delivery|26-delivery|27-clean)/,'fresh WebView and browser JS');
+assert.match(ui,/\/assets\/app\.js\?v=flyxj-v(?:20-delivery|26-delivery|27-clean|28-images-text)/,'fresh WebView and browser JS');
 for(const required of ['id="orderRows"','id="financePanel"','id="teamPanel"','id="notificationButton"','id="exportBackup"','id="messageForm"']){
  assert.ok(ui.includes(required),'kept critical UI '+required);
 }
