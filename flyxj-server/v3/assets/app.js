@@ -199,12 +199,31 @@ function filterOrders(){
   if(state.view==='overview')list=list.slice(0,7);
   return list;
 }
+// Delivery countdown uses the viewer's local calendar day, never a timezone-shifted timestamp.
+// Only saved, valid User A delivery dates are used. Shipped orders remain visible until delivered.
+function deliveryUrgency(date,status,today){
+  if(['delivered','completed','cancelled'].includes(status))return null;
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+  const parts=date.split('-').map(Number);
+  const due=Date.UTC(parts[0],parts[1]-1,parts[2]);
+  const check=new Date(due);
+  if(check.getUTCFullYear()!==parts[0]||check.getUTCMonth()!==parts[1]-1||check.getUTCDate()!==parts[2])return null;
+  const now=today||new Date();
+  const localToday=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const days=Math.round((due-localToday)/86400000);
+  if(days<=1)return {className:'fx26-due-red',label:days<0?'Overdue':days===0?'Due today':'1 day left',days};
+  if(days===2)return {className:'fx26-due-amber',label:'2 days left',days};
+  if(days===3)return {className:'fx26-due-yellow',label:'3 days left',days};
+  return null; // Four or more days: normal styling.
+}
 function renderOrders(){
   const list=filterOrders(),tbody=$('orderRows');tbody.replaceChildren();
   $('resultCount').textContent=list.length+' order'+(list.length===1?'':'s')+' displayed';
   $('emptyState').classList.toggle('hidden',list.length>0);
   for(const o of list){
     const tr=node('tr');tr.dataset.id=o.id;tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label','Open '+o.reference);
+    const urgency=deliveryUrgency(o.expected_date,o.status);
+    if(urgency){tr.classList.add(urgency.className);tr.title='Delivery: '+urgency.label;}
     const first=node('td');const desc=node('div','order-desc');
     const img=node('img');img.src=o.photos?.[0]||'';img.alt='Dress image';img.loading='lazy';img.onerror=()=>{img.style.visibility='hidden'};
     const txt=node('div','order-txt');txt.append(node('b','',o.title),node('small','mono',o.reference));desc.append(img,txt);first.append(desc);
@@ -219,6 +238,12 @@ function renderOrders(){
         const value=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(valid);
         const chip=node('span','fx20-delivery-badge',value);
         chip.prepend(node('span','fx20-calendar','▦'));
+        if(urgency){
+          chip.classList.add('fx26-delivery-alert');
+          chip.title='Delivery: '+urgency.label;
+          chip.setAttribute('aria-label',value+' · '+urgency.label);
+          delivery.append(node('small','fx26-remaining',urgency.label));
+        }
         const today=new Date().toISOString().slice(0,10);
         if(due<today&&!['delivered','completed','cancelled'].includes(o.status)){
           chip.classList.add('fx20-delivery-overdue');
