@@ -21,8 +21,8 @@ assert.match(app,/window\.FlyxjShareFiles\.shareAllPhotos/,'original media share
 assert.match(app,/window\.flyxjV6Assign\(o\)/,'staff assignment still callable');
 assert.match(app,/window\.FlyxjOrderActions\?\.delete/,'delete flow preserved');
 assert.match(app,/window\.FlyxjOrderActions\?\.edit/,'edit flow preserved');
-assert.doesNotMatch(app,/order-sheet-link order-maker-image','duplicate maker button removed from row');
-assert.doesNotMatch(app,/shareAll=node\('button','flyxj-v6-inline-assign'/,'duplicate inline photo button removed');
+assert.ok(!app.includes("order-sheet-link order-maker-image"),'duplicate maker button removed from row');
+assert.ok(!app.includes("shareAll=node('button','flyxj-v6-inline-assign'"),'duplicate inline photo button removed');
 assert.match(sharing,/advanced\.open=false/,'advanced sharing initially closed');
 assert.match(sharing,/Quick Share · Selected Original Photos/,'one primary WhatsApp flow');
 assert.match(sharing,/advancedBody\.append\(quick,oneByOne\)/,'legacy numbered/text and one-by-one preserved');
