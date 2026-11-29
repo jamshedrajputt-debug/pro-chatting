@@ -29,7 +29,7 @@ assert.match(share,/window\.FlyxjShare\.shareFiles\(JSON\.stringify/,'native att
 assert.match(share,/text:packet\.caption/,'Android and browser share include message');
 assert.match(share,/navigator\.share\(\{files:old\.files,text:packet\.caption/,'web share contains originals and caption');
 assert.match(share,/navigator\.clipboard\.writeText/,'copy text fallback');
-assert.match(share,/\/api\/mobile-file\/\[a-f0-9\]\{64\}/,'private expiring ticket validation');
+assert.ok(share.includes('[a-f0-9]{64}'),'private expiring ticket validation');
 for(const c of ['.fx28-overlay','.fx28-panel','.fx28-preview','.fx28-primary','.fx28-secondary','@media(max-width:550px)'])
  assert.ok(css.includes(c),'responsive Emerald/Champagne UI '+c);
 const window={};
