@@ -282,6 +282,7 @@ function renderOrders(){
     };
     addAction('✎ Edit order',()=>window.FlyxjOrderActions?.edit?.(o.id));
     if(state.me?.role==='staff'){
+      addAction('🖼 Share images + order text',()=>window.FlyxjOrderDetailsShare?.open?.(o));
       addAction('↗ Share actual files',()=>window.FlyxjOrderActions?.share?.(o));
       addAction('↓ Download maker image',()=>{window.location.href='/order/'+encodeURIComponent(o.id)+'?download=1'});
       addAction('↗ Share all original photos',button=>{
