@@ -27,7 +27,7 @@ assert.equal(c(null),null,'null date not highlighted');
 assert.match(app,/tr\.classList\.add\(urgency\.className\)/);
 assert.match(app,/delivery\.append\(node\('small','fx26-remaining',urgency\.label\)\)/);
 assert.match(html,/v26-delivery-urgency\.css\?v=flyxj-v26-20261129/);
-assert.match(html,/app\.js\?v=flyxj-v26-delivery-20261129/);
+assert.match(html,/app\.js\?v=flyxj-v(?:26-delivery|27-clean)-20261129/);
 for(const x of ['fx26-due-yellow','fx26-due-amber','fx26-due-red','@media(max-width:700px)','data-fx-theme="dark"'])
  assert.ok(css.includes(x),'responsive styling present '+x);
 for(const x of ['id="orderRows"','id="financePanel"','id="settingsPanel"','id="messageForm"','id="notificationButton"'])
