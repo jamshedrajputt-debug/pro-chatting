@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - flyxj-android-apk-build-20261123
+      - flyxj-android-v10-batch-share-20261128
     paths:
       - 'flyxj-android/releases/*.ready'
   workflow_dispatch:
@@ -26,6 +27,8 @@ jobs:
           test -n "$VERSION"
           cat flyxj-android/releases/FLYXJ-v"$VERSION".apk.gz.b64.part* | base64 --decode | gzip -dc > signed-app.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose signed-app.apk
+          CERT=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs signed-app.apk | sed -n -E 's/^Signer #1 certificate SHA-256 digest: ([a-f0-9]+)$/\1/p')
+          test "$CERT" = "94bf144083c49a37f9e74ae40541fabc9372aabc01ac9c20e58ba94d7d9e0825"
           BADGING=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging signed-app.apk | head -n 1)
           echo "$BADGING"
           echo "$BADGING" | grep -q "name='com.flyxj.orders.downloadfix'"
@@ -49,5 +52,5 @@ jobs:
       - name: Provide APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FlyXJ-v4-Signed-Installable-APK
+          name: FlyXJ-Signed-Installable-APK
           path: signed-app.apk
