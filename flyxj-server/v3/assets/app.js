@@ -242,7 +242,7 @@ function renderOrders(){
           chip.classList.add('fx26-delivery-alert');
           chip.title='Delivery: '+urgency.label;
           chip.setAttribute('aria-label',value+' · '+urgency.label);
-          delivery.append(node('small','fx26-remaining',urgency.label));
+          delivery.classList.add('fx26-has-countdown');
         }
         const today=new Date().toISOString().slice(0,10);
         if(due<today&&!['delivered','completed','cancelled'].includes(o.status)){
@@ -250,6 +250,7 @@ function renderOrders(){
           chip.title='Past requested delivery date';
         }
         delivery.append(chip);
+        if(urgency)delivery.append(node('small','fx26-remaining',urgency.label));
       }
     }
     if(!delivery.childNodes.length)delivery.append(node('span','fx20-delivery-unset','Not set'));
