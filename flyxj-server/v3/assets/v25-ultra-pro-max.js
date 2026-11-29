@@ -49,13 +49,27 @@
    list.append(button);
   }
  }
+ function startView(){
+  try{
+   const pref=localStorage.getItem('flyxj-start-v25');
+   return ['overview','orders','tracking'].includes(pref)?pref:'overview';
+  }catch{return 'overview'}
+ }
  function bind(){
+  const preference=byId('fx25StartView');
+  if(preference){
+   preference.value=startView();
+   preference.addEventListener('change',()=>{
+    if(!['overview','orders','tracking'].includes(preference.value))return;
+    try{localStorage.setItem('flyxj-start-v25',preference.value)}catch{}
+   });
+  }
   const orders=byId('fx25GoOrders'),tracking=byId('fx25GoTracking'),all=byId('fx25SeeAll');
   if(orders)orders.onclick=()=>{if(typeof navigate==='function')navigate('orders')};
   if(tracking)tracking.onclick=()=>{if(typeof navigate==='function')navigate('tracking')};
   if(all)all.onclick=()=>{if(typeof navigate==='function')navigate('orders')};
  }
  function onAccount(){if(typeof state!=='undefined')renderWatchlist(state.orders)}
- window.FlyxjV25={renderWatchlist,deadlineOrders,realDate,onAccount};
+ window.FlyxjV25={renderWatchlist,deadlineOrders,realDate,onAccount,startView};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
 })();
