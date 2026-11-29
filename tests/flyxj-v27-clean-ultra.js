@@ -32,7 +32,7 @@ assert.match(sharing,/window\.FlyxjBatch\?\.openLegacy/,'older text/numbered sha
 for(const selector of ['.fx27-order-actions','.fx27-view-order','.fx27-action-menu','.fx27-share-primary','.fx27-advanced','@media(max-width:780px)','@media(max-width:700px)','data-fx-theme="dark"'])assert.ok(css.includes(selector),'V27 UI style '+selector);
 assert.match(css,/\.fx25-data-notice\{display:none!important\}/,'mobile redundant notice removed visually');
 assert.match(html,/v27-clean-ultra\.css\?v=flyxj-v27-20261129/);
-assert.match(html,/app\.js\?v=flyxj-v27-clean-20261129/);
+assert.match(html,/app\.js\?v=flyxj-v(?:27-clean|28-images-text)-20261129/);
 assert.match(html,/v11-orderwise-share\.js\?v=flyxj-v27-clean-20261129/);
 for(const id of ['orderRows','financePanel','settingsPanel','fx25DueList','notificationButton','messageForm','exportBackup','fx10ShareOpen'].filter(x=>x!=='fx10ShareOpen'))
  assert.ok(html.includes('id="'+id+'"'),'unchanged business view '+id);

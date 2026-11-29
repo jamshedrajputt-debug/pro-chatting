@@ -23,6 +23,13 @@
    const box=modal('Share actual files to WhatsApp','Choose a file below. Your phone share menu opens: select WhatsApp and recipient. No order links are sent.');
    const status=el('p','flyxj-action-status','Share both real files together, or select one file individually.');
    if(me.role==='staff'){
+    const withText=el('button','flyxj-action-primary fx28-share-entry','🖼 Share Photos + Order Text (Size, Colour, Delivery)');
+    withText.type='button';withText.style.display='block';withText.style.margin='10px 0';withText.style.width='100%';
+    withText.onclick=()=>{
+      if(!window.FlyxjOrderDetailsShare?.open)return status.textContent='New sharing option unavailable. Refresh FlyXJ.';
+      dismiss();window.FlyxjOrderDetailsShare.open(order);
+    };
+    box.append(withText);
     const all=el('button','flyxj-action-primary','↗ Share ALL '+(order.photos||[]).length+' Original Photos (Choose App)');
     all.type='button';all.style.display='block';all.style.margin='10px 0';all.style.width='100%';
     all.onclick=()=>{

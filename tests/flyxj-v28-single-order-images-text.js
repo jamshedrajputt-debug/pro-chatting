@@ -1,0 +1,46 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'../flyxj-server/v3');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const html=read('index.html'),app=read('assets/app.js'),action=read('assets/order-actions.js');
+const share=read('assets/v28-images-with-text.js'),css=read('assets/v28-images-with-text.css');
+for(const [name,value] of Object.entries({app,action,share}))
+ assert.doesNotThrow(()=>new vm.Script(value),name+' parses');
+assert.match(html,/\/assets\/v28-images-with-text\.js\?v=flyxj-v28-20261129/);
+assert.match(html,/\/assets\/v28-images-with-text\.css\?v=flyxj-v28-20261129/);
+assert.match(html,/\/assets\/app\.js\?v=flyxj-v28-images-text-20261129/);
+assert.match(html,/\/assets\/order-actions\.js\?v=flyxj-v28-images-text-20261129/);
+assert.match(app,/addAction\('🖼 Share images \+ order text',\(\)=>window\.FlyxjOrderDetailsShare\?\.open\?\.\(o\)\)/);
+assert.match(app,/state\.me\?\.role==='staff'/,'staff-only order action');
+assert.match(action,/Share Photos \+ Order Text \(Size, Colour, Delivery\)/);
+assert.match(action,/window\.FlyxjOrderDetailsShare\.open\(order\)/);
+assert.match(action,/Share Combined PNG \+ PDF/,'old file choices retained');
+assert.match(action,/Share ALL /,'old original photo sharing retained');
+for(const s of ['Reference: ','Product: ','Size: ','Color: ','Delivery Date: ','Quantity: '])
+ assert.ok(share.includes(s),'text details include '+s);
+assert.match(share,/\/api\/orders\/'\+encodeURIComponent\(id\)/,'order fetched fresh');
+assert.match(share,/me\.role!=='staff'/,'server role verified');
+assert.match(share,/kind:'photo',index:i/,'every original photo requested');
+assert.match(share,/kind:'batch-maker',sequence:1,total:1,cardLast:true/,'printed order details card fallback');
+assert.match(share,/files\.length<MAX/,'native Android 8-file limit respected');
+assert.match(share,/Number\(v\?\.\[1\]\|\|0\)>=10/,'native signed WebView contract used');
+assert.match(share,/window\.FlyxjShare\.shareFiles\(JSON\.stringify/,'native attaches photos and text in one request');
+assert.match(share,/text:packet\.caption/,'Android and browser share include message');
+assert.match(share,/navigator\.share\(\{files:old\.files,text:packet\.caption/,'web share contains originals and caption');
+assert.match(share,/navigator\.clipboard\.writeText/,'copy text fallback');
+assert.ok(share.includes('[a-f0-9]{64}'),'private expiring ticket validation');
+for(const c of ['.fx28-overlay','.fx28-panel','.fx28-preview','.fx28-primary','.fx28-secondary','@media(max-width:550px)'])
+ assert.ok(css.includes(c),'responsive Emerald/Champagne UI '+c);
+const window={};
+vm.runInNewContext(share,{window,document:{},navigator:{userAgent:''},location:{origin:'https://example.com'},Date,Intl,URL,Number,String});
+const d=window.FlyxjOrderDetailsShare;
+assert.ok(d&&typeof d.open==='function');
+const text=d.details({id:57,reference:'FXJ-57',title:'Jacket',size:'XL',colour:'Black',quantity:2,expected_date:'2026-12-13'});
+assert.match(text,/Reference: FXJ-57/);
+assert.match(text,/Size: XL/);
+assert.match(text,/Color: Black/);
+assert.match(text,/Delivery Date: 13 Dec 2026/);
+assert.match(text,/Quantity: 2/);
+assert.equal(d.dateLabel('2026-02-31'),'Not set');
+console.log('PASS V28 dot menu + Share Files offer original images with exact order text, protected image card, Android/Web Share and fallback');

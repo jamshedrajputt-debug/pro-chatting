@@ -1,0 +1,33 @@
+/* V28 · Per-order original photos + order text share sheet. */
+.fx28-overlay{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;
+ padding:16px;background:#061F19C9;backdrop-filter:blur(7px);box-sizing:border-box}
+.fx28-panel{width:min(470px,100%);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+ background:#FFFEF9;color:#17473A;border-radius:20px;border:1px solid #D7BD8C;
+ box-shadow:0 27px 80px #061B1577}
+.fx28-head{display:flex;justify-content:space-between;align-items:center;gap:12px;
+ padding:18px 20px;background:linear-gradient(120deg,#0A493B,#0D735B);color:#fff;border-bottom:2px solid #D4B680}
+.fx28-head small{color:#E4CC98;font-size:9px;font-weight:850;letter-spacing:.16em}
+.fx28-head h2{font-size:21px;font-weight:820;letter-spacing:-.035em;margin:6px 0 0;color:#fff}
+.fx28-close{background:#FFFFFF25;color:#fff;font-size:22px;border:1px solid #E2C79355;
+ border-radius:10px;min-width:40px;height:40px;cursor:pointer}
+.fx28-body{padding:19px 20px 22px;display:grid;gap:11px}
+.fx28-help{font-size:12px;line-height:1.7;color:#5D7669;margin:0}
+.fx28-preview{white-space:pre-wrap;word-break:break-word;padding:15px;border:1px solid #D9E6D9;
+ border-radius:12px;background:#F1F8F0;font-size:12px;line-height:1.8;color:#174F3E;margin:0;
+ font-family:inherit}
+.fx28-primary,.fx28-secondary{display:block;width:100%;min-height:45px;border-radius:11px;
+ font:800 13px system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation}
+.fx28-primary{background:linear-gradient(124deg,#138267,#095340);border:1px solid #116450;
+ color:#fff;box-shadow:0 7px 17px #115A402B}
+.fx28-secondary{color:#1E624B;background:#F7F4E9;border:1px solid #D8C9A6}
+.fx28-primary:disabled{opacity:.58;cursor:wait}
+.fx28-status{min-height:27px;margin:0;font-size:11px;font-weight:730;line-height:1.6;color:#356F5D}
+.fx28-note{margin:0;color:#827557;font-size:10px;line-height:1.65}
+.fx28-share-entry{background:linear-gradient(122deg,#11745E,#0B5545)!important;color:#fff!important;
+ border-color:#0D6A55!important}
+.fx28-overlay :where(button):focus-visible{outline:3px solid #D2B582;outline-offset:3px}
+@media(max-width:550px){.fx28-overlay{align-items:flex-end;padding:0}
+ .fx28-panel{max-height:92dvh;width:100%;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .fx28-head{padding:16px}.fx28-body{padding:15px 16px 20px}
+}
+@media(prefers-reduced-motion:reduce){.fx28-overlay,.fx28-panel{transition:none!important}}
