@@ -262,44 +262,61 @@ function renderOrders(){
       if(o.shipping.courier)tracking.append(node('div','tiny muted',o.shipping.courier));
     }else tracking.append(node('span','muted','Not added'));
     const arrow=node('td','table-arrow');
-    const actions=node('div','flyxj-order-row-actions');
-    if(state.me?.role==='staff'){
-      const maker=node('a','order-sheet-link order-maker-image','↓ Image');
-      maker.href='/order/'+o.id+'?download=1';
-      maker.title='Download one image with four photos, size and color';
-      maker.addEventListener('click',e=>e.stopPropagation());
-      actions.append(maker);
-      const shareAll=node('button','flyxj-v6-inline-assign','↗ All photos');
-      shareAll.type='button';
-      shareAll.title='Share all original customer photos to WhatsApp, Gmail or any compatible app';
-      shareAll.onclick=e=>{
-        e.stopPropagation();
-        if(!window.FlyxjShareFiles?.shareAllPhotos)return toast('Share update unavailable. Refresh the app.',true);
-        window.FlyxjShareFiles.shareAllPhotos(o.id,shareAll,null);
-      };
-      actions.append(shareAll);
-      const assign=node('button','flyxj-v6-inline-assign','Assign');
-      assign.type='button';assign.title='Assign production staff';
-      assign.onclick=e=>{e.stopPropagation();if(window.flyxjV6Assign)window.flyxjV6Assign(o)};
-      actions.append(assign);
-    }
-    const trigger=node('button','flyxj-actions-trigger','⋯');
-    trigger.type='button';trigger.title='Order actions';trigger.setAttribute('aria-label','Order actions');
-    const menu=node('div','flyxj-actions-menu hidden');
-    const menuItems=[['✎ Edit order','edit'],['Delete order','delete']];
-    if(state.me?.role==='staff')menuItems.splice(1,0,['Share actual files','share']);
-    for(const [label,action] of menuItems){
-      const item=node('button','flyxj-actions-menu-item',label);
-      item.type='button';
-      item.onclick=e=>{e.stopPropagation();menu.classList.add('hidden');if(window.FlyxjOrderActions)window.FlyxjOrderActions[action](action==='share'?o:o.id)};
+    const actions=node('div','flyxj-order-row-actions fx27-order-actions');
+    const view=node('button','fx27-view-order','View');
+    view.type='button';view.title='Open order details';
+    view.setAttribute('aria-label','View '+o.reference);
+    view.onclick=e=>{e.stopPropagation();openDetail(o.id)};
+    actions.append(view);
+    const trigger=node('button','flyxj-actions-trigger fx27-more-trigger','⋯');
+    trigger.type='button';trigger.title='More order actions';trigger.setAttribute('aria-label','More actions for '+o.reference);
+    trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','false');
+    const menu=node('div','flyxj-actions-menu fx27-action-menu hidden');
+    menu.setAttribute('role','menu');
+    const closeMenu=()=>{menu.classList.add('hidden');trigger.setAttribute('aria-expanded','false')};
+    const addAction=(label,run,destructive=false)=>{
+      const item=node('button','flyxj-actions-menu-item'+(destructive?' fx27-danger':''),label);
+      item.type='button';item.setAttribute('role','menuitem');
+      item.onclick=e=>{e.stopPropagation();closeMenu();run(item)};
       menu.append(item);
+    };
+    addAction('✎ Edit order',()=>window.FlyxjOrderActions?.edit?.(o.id));
+    if(state.me?.role==='staff'){
+      addAction('↗ Share actual files',()=>window.FlyxjOrderActions?.share?.(o));
+      addAction('↓ Download maker image',()=>{window.location.href='/order/'+encodeURIComponent(o.id)+'?download=1'});
+      addAction('↗ Share all original photos',button=>{
+        if(!window.FlyxjShareFiles?.shareAllPhotos)return toast('Photo sharing unavailable. Refresh the app.',true);
+        window.FlyxjShareFiles.shareAllPhotos(o.id,button,null);
+      });
+      addAction('♙ Assign production staff',()=>{
+        if(window.flyxjV6Assign)window.flyxjV6Assign(o);
+        else toast('Staff assignment is unavailable. Refresh the app.',true);
+      });
     }
+    addAction('Delete order',()=>window.FlyxjOrderActions?.delete?.(o.id),true);
     trigger.onclick=e=>{
-      e.stopPropagation();document.querySelectorAll('.flyxj-actions-menu').forEach(n=>{if(n!==menu)n.classList.add('hidden')});
+      e.stopPropagation();
+      const opening=menu.classList.contains('hidden');
+      document.querySelectorAll('.flyxj-actions-menu').forEach(n=>{
+        n.classList.add('hidden');
+        n.closest('.fx27-order-actions')?.querySelector('.fx27-more-trigger')?.setAttribute('aria-expanded','false');
+      });
+      if(!opening)return;
+      // Fixed menu is measured before positioning so all options remain in viewport.
+      menu.style.top='0px';menu.style.left='0px';menu.classList.remove('hidden');
       const rect=trigger.getBoundingClientRect();
-      menu.style.top=Math.max(8,Math.min(window.innerHeight-160,rect.bottom+4))+'px';
-      menu.style.left=Math.max(8,Math.min(window.innerWidth-192,rect.right-180))+'px';
-      menu.classList.toggle('hidden');
+      const bounds=menu.getBoundingClientRect();
+      menu.style.top=Math.max(8,Math.min(window.innerHeight-bounds.height-8,rect.bottom+4))+'px';
+      menu.style.left=Math.max(8,Math.min(window.innerWidth-bounds.width-8,rect.right-bounds.width))+'px';
+      trigger.setAttribute('aria-expanded','true');
+      menu.querySelector('button')?.focus();
+    };
+    menu.onkeydown=e=>{
+      if(e.key==='Escape'){e.stopPropagation();closeMenu();trigger.focus()}
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        e.preventDefault();const items=[...menu.querySelectorAll('button')],index=items.indexOf(document.activeElement);
+        items[(index+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();
+      }
     };
     actions.append(trigger,menu);arrow.append(actions);
     tr.append(first,delivery,date,st,tracking,arrow);
