@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'../flyxj-server/v3');
+const source=fs.readFileSync(path.join(root,'assets/android-update.js'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.doesNotThrow(()=>new vm.Script(source));
+assert.match(source,/releases\?per_page=35/,'live GitHub releases, not stale static manifest');
+assert.match(source,/a\.name==='signed-app\.apk'/,'only signed official release asset');
+assert.match(source,/release\.draft\|\|release\.prerelease/,'skip unpublished APKs');
+assert.match(source,/sort\(\(a,b\)=>b\.version-a\.version\)/,'highest numeric version wins');
+assert.match(source,/release\.version<=installed/,'no prompt for older APK');
+assert.match(source,/sessionStorage\.setItem\(key,'1'\)/,'Later dismissal per session');
+assert.match(source,/Download APK Update/,'download button offered');
+assert.match(source,/visibilitychange/,'check on reenter');
+assert.match(source,/\/assets\/android-update\.json\?fallback-v24/,'last signed release fallback');
+assert.match(html,/android-update\.js\?v=flyxj-v24-auto-20261129/,'new update script included');
+assert.doesNotMatch(source,/window\.location\s*=\s*release\.apk/,'do not auto-install');
+console.log('PASS Android WebView checks each newly signed APK release and displays guarded downloadable update');
