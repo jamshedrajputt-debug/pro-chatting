@@ -1,0 +1,66 @@
+/* V25 FlyXJ standalone Android WebView pages — order sheet and direct chat. */
+:root{--fx25-mobile-emerald:#0E624F;--fx25-mobile-dark:#0B3E34;--fx25-mobile-gold:#C9AC79;--fx25-mobile-ivory:#F9F8F4;--fx25-mobile-line:#E6E9DD}
+body.fx25-order-page,body.fx25-chat-page{background:var(--fx25-mobile-ivory);color:#1B4137;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.fx25-order-page .bar,.fx25-chat-page .top{
+ background:linear-gradient(115deg,#093B32,#0E6852)!important;color:#fff!important;
+ border-bottom:2px solid var(--fx25-mobile-gold);box-shadow:0 4px 18px #163D2D26
+}
+.fx25-order-page .bar a,.fx25-chat-page .back,.fx25-chat-page .refresh{
+ background:#ffffff1e!important;color:#fff!important;border:1px solid #E0C79255!important;border-radius:10px!important
+}
+.fx25-order-page .bar small,.fx25-chat-page .identity small{color:#D4EBDC!important}
+.fx25-order-page .wrap{max-width:1060px}
+.fx25-order-page .card{background:#FFFEFB!important;color:#1D463B!important;border:1px solid var(--fx25-mobile-line)!important;border-radius:17px!important;
+ padding:19px!important;box-shadow:0 8px 27px #0B573E12!important}
+.fx25-order-page .hero{background:linear-gradient(112deg,#FFFFFF,#F3FAF4)!important;border-color:#DCCBA8!important}
+.fx25-order-page .eyebrow{color:#977341!important}
+.fx25-order-page .hero h1,.fx25-order-page .section-title h2,.fx25-order-page .flyxj-control-form h3{color:#124F40!important;letter-spacing:-.025em}
+.fx25-order-page .muted{color:#6C8377!important}
+.fx25-order-page .chip{background:#E9F4EB!important;color:#145C49!important;border:1px solid #CFE5D6!important;border-radius:11px!important}
+.fx25-order-page .chip b{color:#174B3D!important}
+.fx25-order-page .count{background:#F7EEDB!important;color:#856534!important;border:1px solid #E9D8B5!important}
+.fx25-order-page .pdf-button,.fx25-order-page .maker-simple-button{
+ background:linear-gradient(120deg,#11735C,#0B5947)!important;border:1px solid #13604B!important;
+ border-radius:12px!important;color:#fff!important;box-shadow:0 7px 16px #0d55412b!important;
+ min-height:46px
+}
+.fx25-order-page .btn,.fx25-order-page .more-button{background:#EFF6EF!important;color:#125F4B!important;border:1px solid #D3E4D5!important;border-radius:11px!important}
+.fx25-order-page .simple-maker{background:#FFFEFA!important;border-color:#E2D9C5!important}
+.fx25-order-page .image-card{background:#F3F7F0!important;border-color:#DFE8D8!important;border-radius:12px!important}
+.fx25-order-page .image-card figcaption{background:#0B5143d9!important}
+.fx25-order-page .info-grid div{background:#F4F9F3!important;border:1px solid #E0E8DC!important;border-radius:10px!important}
+.fx25-order-page .info-grid small{color:#6A8175!important}
+.fx25-order-page .address{color:#22463A!important;background:#F4F8F3!important;border-color:#DBE8DC!important}
+.fx25-order-page .hint{background:#FAF2DF!important;color:#796034!important;border-color:#EBD9B7!important}
+.fx25-order-page .flyxj-control-form{border-top-color:#E2E8DE!important}
+.fx25-order-page .flyxj-control-form label{color:#285544!important}
+.fx25-order-page .flyxj-control-form input,.fx25-order-page .flyxj-control-form select,.fx25-order-page .flyxj-control-form textarea{
+ background:#FFFEFB!important;border:1px solid #D7E6D9!important;color:#1C493B!important;border-radius:11px!important
+}
+.fx25-order-page .fx9-summary{background:#EFF7EC!important;color:#124E40!important;border-color:#D9E8D7!important}
+.fx25-order-page .viewer{background:#071913f5!important}
+.fx25-chat-page .screen{background:#F8F8F3}
+.fx25-chat-page .banner{background:#F7EEDB!important;color:#705A35!important;border-bottom:1px solid #E5D4B0!important;line-height:1.55}
+.fx25-chat-page .history{background:radial-gradient(circle at 90% 0%,#E9F2E8,transparent 55%),#F8F8F3!important}
+.fx25-chat-page .bubble{background:#FFFEFA!important;border:1px solid #E1E7DD!important;border-radius:15px 15px 15px 5px!important;box-shadow:0 4px 15px #1C5D3F14!important;color:#1E4439}
+.fx25-chat-page .bubble.mine{background:#DFF2E5!important;border-color:#BFDCC6!important;border-radius:15px 15px 5px 15px!important;color:#174536}
+.fx25-chat-page .bubble small{color:#638374!important}
+.fx25-chat-page .compose{background:#FFFEFA!important;border-top:1px solid #DBE6D9!important;box-shadow:0 -4px 20px #153f2c0e!important}
+.fx25-chat-page .attach{color:#156A56!important;background:#F0F7ED!important;border-color:#D7E6D7!important}
+.fx25-chat-page .input-row textarea{color:#1C463B!important;background:#F9FBF6!important;border-color:#D8E6D8!important}
+.fx25-chat-page .send{background:linear-gradient(135deg,#12846C,#0D654F)!important;border:1px solid #0D634F!important;color:#fff!important;box-shadow:0 6px 13px #0b59402b}
+.fx25-chat-page .preview{color:#4D745D!important}
+.fx25-chat-page .alert{background:#FFF5E5!important;color:#805C2C!important}
+.fx25-order-page :is(button,a,input,select,textarea):focus-visible,
+.fx25-chat-page :is(button,a,input,textarea):focus-visible{outline:3px solid #82C5A6!important;outline-offset:2px}
+body[data-fx-theme="dark"].fx25-order-page,body[data-fx-theme="dark"].fx25-chat-page{background:#11221D;color:#F0F5EB}
+body[data-fx-theme="dark"].fx25-order-page .card{background:#1C382F!important;color:#EAF3E9!important;border-color:#42614E!important}
+body[data-fx-theme="dark"].fx25-order-page .hero{background:#204436!important}
+body[data-fx-theme="dark"].fx25-order-page :is(.hero h1,.section-title h2,.flyxj-control-form h3){color:#F5F3E7!important}
+body[data-fx-theme="dark"].fx25-order-page .info-grid div,body[data-fx-theme="dark"].fx25-order-page .fx9-summary{background:#29493B!important;border-color:#496B53!important;color:#F3F6E9!important}
+body[data-fx-theme="dark"].fx25-chat-page .screen,body[data-fx-theme="dark"].fx25-chat-page .history{background:#11231C!important}
+body[data-fx-theme="dark"].fx25-chat-page .bubble{background:#254237!important;color:#F0F6E8;border-color:#436B54!important}
+body[data-fx-theme="dark"].fx25-chat-page .bubble.mine{background:#145C49!important;color:#F8F5EA}
+body[data-fx-theme="dark"].fx25-chat-page .compose{background:#21372E!important;border-color:#43604C!important}
+@media(max-width:580px){.fx25-order-page .card{padding:15px!important}.fx25-order-page .wrap{padding:13px 12px calc(82px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.fx25-order-page *, .fx25-chat-page *{scroll-behavior:auto!important}}
