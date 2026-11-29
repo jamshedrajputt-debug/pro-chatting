@@ -208,17 +208,22 @@
    if(step+1<orders.length){step++;ready=null;status.textContent='Now prepare '+orders[step].reference+'.';update();}
    else{status.textContent='All '+orders.length+' orders opened for WhatsApp sharing. Verify messages inside WhatsApp.';pane.remove();}
   };
-  const advanced=node('details','fx16-advanced');advanced.open=true;
-  const advancedTitle=node('summary','','Sharing options · original photos, numbered pack, text & one-by-one');
+  const advanced=node('details','fx16-advanced fx27-advanced');advanced.open=false;
+  const advancedTitle=node('summary','','Advanced Share · individual orders, numbered packs and text');
   const advancedBody=node('div','fx16-advanced-body');
   const quick=node('button','fx10-btn fx10-muted','Quick Numbered Pack / WhatsApp Text Only');
   quick.type='button';quick.onclick=()=>{pane.remove();window.FlyxjBatch?.openLegacy?.()};
   const oneByOne=node('div','fx16-advanced-sequence');
   oneByOne.append(guide,progress);
   controls.append(send,next);oneByOne.append(controls);
-  advancedBody.append(shareAll,quick,oneByOne);
+  // One primary share action. The original numbered, text and one-by-one
+  // workflows remain one tap away under Advanced Share.
+  shareAll.classList.remove('fx10-muted');
+  shareAll.classList.add('fx10-primary','fx27-share-primary');
+  shareAll.textContent='↗ Quick Share · Selected Original Photos';
+  advancedBody.append(quick,oneByOne);
   advanced.append(advancedTitle,advancedBody);
-  content.append(rows,advanced,status);shell.append(heading,content);pane.append(shell);
+  content.append(rows,shareAll,advanced,status);shell.append(heading,content);pane.append(shell);
   pane.onclick=e=>{if(e.target===pane)pane.remove()};document.body.append(pane);refresh();update();close.focus();
  }
  function activate(){
