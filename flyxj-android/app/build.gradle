@@ -6,8 +6,8 @@ android {
         applicationId 'com.flyxj.orders.downloadfix'
         minSdk 23
         targetSdk 35
-        versionCode 19
-        versionName '19.0-atelier-studio'
+        versionCode 20
+        versionName '20.0-auto-updates'
     }
     signingConfigs {
         flyxjRelease {
