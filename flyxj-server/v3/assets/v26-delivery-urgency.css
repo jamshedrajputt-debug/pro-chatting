@@ -1,0 +1,66 @@
+/* FlyXJ V26 · Date-driven urgency. Never recolour completed/cancelled orders. */
+/* The cells are explicitly styled because the V19–V25 table uses alternating row backgrounds. */
+.order-table tbody tr.fx26-due-yellow,
+.order-table tbody tr.fx26-due-yellow td{
+ background:#FFF8D6!important;
+ border-bottom-color:#E8DDA9!important;
+}
+.order-table tbody tr.fx26-due-amber,
+.order-table tbody tr.fx26-due-amber td{
+ background:#FBE7A2!important;
+ border-bottom-color:#D9BF62!important;
+}
+.order-table tbody tr.fx26-due-red,
+.order-table tbody tr.fx26-due-red td{
+ background:#FBE0DB!important;
+ border-bottom-color:#E7B4AB!important;
+}
+.order-table tbody tr.fx26-due-yellow{box-shadow:inset 4px 0 #D8AC28!important}
+.order-table tbody tr.fx26-due-amber{box-shadow:inset 4px 0 #BF8612!important}
+.order-table tbody tr.fx26-due-red{box-shadow:inset 4px 0 #CB443B!important}
+.order-table tbody tr.fx26-due-yellow:hover td{background:#FFF1B4!important}
+.order-table tbody tr.fx26-due-amber:hover td{background:#F5D879!important}
+.order-table tbody tr.fx26-due-red:hover td{background:#F5C9C1!important}
+.order-table tbody tr.fx26-due-yellow .order-txt b,
+.order-table tbody tr.fx26-due-amber .order-txt b,
+.order-table tbody tr.fx26-due-red .order-txt b{color:#273E36!important}
+.fx26-has-countdown{vertical-align:middle!important}
+.fx26-remaining{
+ display:block;margin:6px 0 0 3px;line-height:1.35;
+ font-size:10px;letter-spacing:.01em;font-weight:850;
+}
+.fx26-due-yellow .fx26-remaining{color:#816000!important}
+.fx26-due-amber .fx26-remaining{color:#784800!important}
+.fx26-due-red .fx26-remaining{color:#A12825!important}
+.fx26-due-yellow .fx20-delivery-badge{border-color:#D9BD59!important;background:#FFF6C8!important;color:#634E16!important}
+.fx26-due-amber .fx20-delivery-badge{border-color:#D1A133!important;background:#F9D98D!important;color:#65420B!important}
+.fx26-due-red .fx20-delivery-badge{border-color:#D98A7D!important;background:#F8C8BE!important;color:#922E25!important}
+.fx26-due-red .fx20-calendar{color:#9D3028!important}
+/* Responsive mobile order cards: colour the entire card, not only the date. */
+@media(max-width:700px){
+ body:not([data-fx-density="compact"]) .order-table tbody tr.fx26-due-yellow{
+  background:#FFF8D6!important;border-color:#DDBF55!important;box-shadow:inset 4px 0 #D8AC28,0 6px 20px #7D621824!important
+ }
+ body:not([data-fx-density="compact"]) .order-table tbody tr.fx26-due-amber{
+  background:#FBE7A2!important;border-color:#CCA04B!important;box-shadow:inset 4px 0 #BF8612,0 6px 20px #8B66182B!important
+ }
+ body:not([data-fx-density="compact"]) .order-table tbody tr.fx26-due-red{
+  background:#FBE0DB!important;border-color:#D99C92!important;box-shadow:inset 4px 0 #CB443B,0 6px 20px #8E3C302B!important
+ }
+}
+/* Midnight mode: readable, distinguishable warning tones on dark surfaces. */
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-yellow,
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-yellow td{background:#514822!important;color:#FDF2CE!important}
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-amber,
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-amber td{background:#634716!important;color:#FFF0CB!important}
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-red,
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-red td{background:#592E2A!important;color:#FFEDE8!important}
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-yellow .order-txt b,
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-amber .order-txt b,
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-red .order-txt b{color:#FFF5E8!important}
+body[data-fx-theme="dark"] .fx26-due-yellow .fx26-remaining{color:#FFDF84!important}
+body[data-fx-theme="dark"] .fx26-due-amber .fx26-remaining{color:#FFD071!important}
+body[data-fx-theme="dark"] .fx26-due-red .fx26-remaining{color:#FFB5A9!important}
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-yellow .fx20-delivery-badge{background:#6D5928!important;color:#FFF0C8!important}
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-amber .fx20-delivery-badge{background:#805A1E!important;color:#FFF0C8!important}
+body[data-fx-theme="dark"] .order-table tbody tr.fx26-due-red .fx20-delivery-badge{background:#853D35!important;color:#FFEBE4!important}

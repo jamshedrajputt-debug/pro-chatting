@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'../flyxj-server/v3');
+const app=fs.readFileSync(path.join(root,'assets/app.js'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const css=fs.readFileSync(path.join(root,'assets/v26-delivery-urgency.css'),'utf8');
+assert.doesNotThrow(()=>new vm.Script(app),'main app parses on web/Android WebView');
+const start=app.indexOf('function deliveryUrgency('),end=app.indexOf('function renderOrders()',start);
+assert.ok(start>=0&&end>start,'delivery urgency function exists');
+const urgency=vm.runInNewContext(app.slice(start,end)+'\ndeliveryUrgency',{Date,Math,Number});
+const today=new Date(2026,10,29,15);
+const c=(date,status='pending')=>urgency(date,status,today);
+assert.equal(c('2026-12-04'),null,'5+ days stays normal');
+assert.equal(c('2026-12-03'),null,'4 days stays normal');
+assert.equal(c('2026-12-02').className,'fx26-due-yellow','3 days yellow');
+assert.equal(c('2026-12-01').className,'fx26-due-amber','2 days dark yellow');
+assert.equal(c('2026-11-30').className,'fx26-due-red','1 day red');
+assert.equal(c('2026-11-29').label,'Due today','today red');
+assert.equal(c('2026-11-28').label,'Overdue','past date red');
+assert.equal(c('2026-12-02','completed'),null,'finished order is not urgent');
+assert.equal(c('2026-12-01','delivered'),null,'delivered order is not urgent');
+assert.equal(c('2026-11-30','cancelled'),null,'cancelled order not urgent');
+assert.equal(c('2026-11-30','shipped').className,'fx26-due-red','in-transit delivery deadline still tracked');
+assert.equal(c('2026-02-31'),null,'invalid date not highlighted');
+assert.equal(c(''),null,'missing date not highlighted');
+assert.equal(c(null),null,'null date not highlighted');
+assert.match(app,/tr\.classList\.add\(urgency\.className\)/);
+assert.match(app,/delivery\.append\(node\('small','fx26-remaining',urgency\.label\)\)/);
+assert.match(html,/v26-delivery-urgency\.css\?v=flyxj-v26-20261129/);
+assert.match(html,/app\.js\?v=flyxj-v26-delivery-20261129/);
+for(const x of ['fx26-due-yellow','fx26-due-amber','fx26-due-red','@media(max-width:700px)','data-fx-theme="dark"'])
+ assert.ok(css.includes(x),'responsive styling present '+x);
+for(const x of ['id="orderRows"','id="financePanel"','id="settingsPanel"','id="messageForm"','id="notificationButton"'])
+ assert.ok(html.includes(x),'original features retained '+x);
+console.log('PASS V26 accurate delivery countdown: >=4 normal, 3 yellow, 2 amber, <=1 red; terminal states and mobile dark styles');
