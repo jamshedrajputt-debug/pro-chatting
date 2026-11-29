@@ -69,6 +69,7 @@ function setLoggedIn(me){
   $('floatingChatButton').classList.remove('hidden');
   connectTrackingEvents();
   window.FlyxjNotifications?.attach(me);
+  window.FlyxjV25?.onAccount?.(me);
   window.FlyxjPro?.onLogin(me);
   if(window.FlyxjV8)window.FlyxjV8.onLogin();
 }
@@ -137,6 +138,7 @@ async function refresh({silent=false}={}){
     state.orders=next;state.stats=dash.stats;
     $('navOrderCount').textContent=state.orders.length;
     renderStats();renderOrders();renderWorkflow();
+    window.FlyxjV25?.renderWatchlist?.(state.orders);
     window.FlyxjPro?.onRefresh();
     if(typeof window.flyxjV6Refresh==='function')window.flyxjV6Refresh();
     if(state.selected){
@@ -305,6 +307,7 @@ function navigate(view,{fromHistory=false}={}){
   $('financePanel').classList.toggle('hidden',view!=='finance');
   $('teamPanel').classList.toggle('hidden',view!=='team');
   $('settingsPanel').classList.toggle('hidden',view!=='settings');
+  $('fx25Hero')?.classList.toggle('hidden',view!=='overview');
   if(view==='finance')loadFinance();
   if(view==='team')loadTeam();
   for(const nav of document.querySelectorAll('[data-nav]'))nav.classList.toggle('active',nav.dataset.nav===view);
