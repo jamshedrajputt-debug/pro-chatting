@@ -1,0 +1,47 @@
+/* V30 ATELIER LUXE — standalone Order Sheet + Direct Chat.
+   Refinement only: existing PDF, download, photos, messaging and form controls unchanged. */
+:root{--fx30-paper:#FFFEF9;--fx30-gold:#D2B482;--fx30-ivory:#F7F6F1;--fx30-deep:#092F29;--fx30-emerald:#0E6953}
+body.fx25-order-page,body.fx25-chat-page{background:radial-gradient(circle at 90% 0%,#E6F0E8,transparent 40%),var(--fx30-ivory)!important;color:#1B4438!important}
+.fx25-order-page .bar,.fx25-chat-page .top{background:linear-gradient(122deg,#08362F,#0F6752)!important;border-bottom:2px solid var(--fx30-gold)!important;box-shadow:0 6px 23px #0A45322F!important}
+.fx25-order-page .bar strong,.fx25-chat-page .identity strong{font-weight:800!important;letter-spacing:-.025em!important}
+.fx25-order-page .bar a,.fx25-chat-page :is(.back,.refresh){border:1px solid #D5BE8B75!important;border-radius:11px!important;background:#FFFFFF1B!important;color:#fff!important}
+.fx25-order-page .wrap{max-width:1090px!important;padding-top:22px!important}
+.fx25-order-page .card{background:var(--fx30-paper)!important;border:1px solid #E7E6DC!important;border-radius:19px!important;padding:22px!important;box-shadow:0 12px 38px #0D493819!important}
+.fx25-order-page .hero{position:relative;background:linear-gradient(116deg,#FFFEFA,#F2F8EF)!important;border-top:3px solid #D2B482!important}
+.fx25-order-page .hero h1{font-size:clamp(23px,3vw,31px)!important;letter-spacing:-.045em!important;color:#124F3E!important}
+.fx25-order-page .section-title h2{letter-spacing:-.035em!important;font-weight:820!important}
+.fx25-order-page .eyebrow{color:#AA8452!important;letter-spacing:.19em!important}
+.fx25-order-page :is(.chip,.count){border-radius:11px!important;border:1px solid #DFD6BF!important}
+.fx25-order-page .chip{background:#F0F5EA!important;color:#1C5A45!important}
+.fx25-order-page .count{background:#F5EBD9!important;color:#8B6B3D!important}
+.fx25-order-page .image-card{border-radius:13px!important;border-color:#E3E8DB!important;background:#F4F7EF!important}
+.fx25-order-page .image-card figcaption{background:#0B4F40E6!important;border:1px solid #D9C08D50!important}
+.fx25-order-page .info-grid div{background:#F3F8F1!important;border:1px solid #DEE8DA!important;border-radius:12px!important;padding:13px!important}
+.fx25-order-page :is(input,textarea,select){border-radius:11px!important;border-color:#D7E3D6!important}
+.fx25-order-page .pdf-button,.fx25-order-page .maker-simple-button{background:linear-gradient(124deg,#138068,#0A5946)!important;border:1px solid #09674F!important;border-radius:12px!important;box-shadow:0 8px 16px #0B4C3B24!important}
+.fx25-order-page :is(.btn,.more-button){background:#F3F7EF!important;color:#1A604B!important;border:1px solid #D8E4D7!important;border-radius:11px!important}
+.fx25-chat-page .banner{background:#F4EFDF!important;color:#78653D!important;border-bottom:1px solid #E5D5B3!important;font-size:11px!important;padding:10px 15px!important}
+.fx25-chat-page .history{background:radial-gradient(circle at 85% 5%,#EAF2E9,transparent 35%),#F7F6F1!important;padding:19px 15px 22px!important;gap:13px!important}
+.fx25-chat-page .bubble{background:#FFFEFA!important;color:#26483D!important;border:1px solid #E7E7D9!important;box-shadow:0 4px 17px #07392E12!important;border-radius:15px 15px 15px 5px!important}
+.fx25-chat-page .bubble.mine{background:#E0F0E4!important;border-color:#C5DFCA!important;color:#124E3D!important;border-radius:15px 15px 5px 15px!important}
+.fx25-chat-page .bubble small{color:#718B7B!important}
+.fx25-chat-page .compose{background:#FFFEFA!important;border-top:1px solid #E6E7D9!important;box-shadow:0 -5px 20px #193A2A0B!important}
+.fx25-chat-page .input-row textarea{background:#F8FAF5!important;border:1px solid #D9E6D9!important;border-radius:12px!important;color:#1A4537!important}
+.fx25-chat-page .attach{border:1px solid #D4E2D5!important;background:#F1F7ED!important;color:#175E49!important;border-radius:12px!important}
+.fx25-chat-page .send{background:linear-gradient(120deg,#137E64,#0B5E4B)!important;border:1px solid #0D7056!important;border-radius:12px!important;font-weight:830!important;box-shadow:0 5px 13px #13594024!important}
+body[data-fx-theme="dark"].fx25-order-page,body[data-fx-theme="dark"].fx25-chat-page{background:#10261F!important;color:#EDF3E9!important}
+body[data-fx-theme="dark"].fx25-order-page .card{background:#1D392E!important;color:#F0F4EA!important;border-color:#42634F!important}
+body[data-fx-theme="dark"].fx25-order-page .hero{background:#224435!important}
+body[data-fx-theme="dark"].fx25-chat-page .history{background:#14291F!important}
+body[data-fx-theme="dark"].fx25-chat-page .bubble{background:#29473A!important;color:#EAF3E7!important;border-color:#3B5C4C!important}
+body[data-fx-theme="dark"].fx25-chat-page .bubble.mine{background:#145D4A!important;color:#fff!important}
+body[data-fx-theme="dark"].fx25-chat-page .compose{background:#213D30!important;border-color:#47644F!important}
+body[data-fx-theme="dark"].fx25-chat-page .input-row textarea{background:#294637!important;color:#F6F4E9!important;border-color:#4B6D55!important}
+body[data-fx-theme="dark"].fx25-chat-page .banner{background:#3B3B28!important;color:#E7D6A9!important}
+@media(max-width:580px){
+ .fx25-order-page .wrap{padding:13px 12px calc(84px + env(safe-area-inset-bottom))!important}
+ .fx25-order-page .card{padding:15px!important;border-radius:15px!important}
+ .fx25-chat-page .history{padding:14px 10px!important}
+ .fx25-chat-page .bubble{max-width:88%!important}
+}
+@media(prefers-reduced-motion:reduce){.fx25-order-page *, .fx25-chat-page *{transition:none!important;animation:none!important}}
