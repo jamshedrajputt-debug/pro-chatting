@@ -81,8 +81,9 @@ async function run(){
  assert.match(response.headers.get('content-type'),/text\/csv/);
  assert.match(response.headers.get('content-disposition'),/attachment; filename="FLYXJ-Selected-Order-Costs-[0-9-]+\.csv"/);
  assert.match(response.headers.get('cache-control'),/no-store/);
- const body=await response.text();
- assert.ok(body.startsWith('\uFEFF'),'UTF-8 BOM helps Excel recognize text');
+ const bytes=Buffer.from(await response.arrayBuffer());
+ assert.ok(bytes.subarray(0,3).equals(Buffer.from([0xEF,0xBB,0xBF])),'UTF-8 BOM helps Excel recognize text');
+ const body=bytes.toString('utf8');
  const rows=body.replace(/^\uFEFF/,'').trim().split('\r\n');
  assert.equal(rows.length,5,'header + three selected orders + grand total');
  assert.match(rows[0],/Tracking ID.*Making Cost \(PKR\).*Shipping Cost \(PKR\).*Total Cost \(PKR\)/);
