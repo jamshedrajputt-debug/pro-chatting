@@ -41,7 +41,13 @@
    };
    const reset=E('button','fx10-btn fx10-muted','Clear');reset.type='button';reset.onclick=()=>{selected.clear();prepared=null;sync()};
    const open=E('button','fx10-btn fx10-primary','Share Orders');open.type='button';open.id='fx10ShareOpen';open.onclick=()=>{if(window.FlyxjOrderWise?.open)window.FlyxjOrderWise.open();else show()};
-   actions.append(select,reset,open);bar.append(title,actions);
+   const costs=E('button','fx10-btn fx29-export-launch','↓ Export Costs CSV');
+   costs.type='button';costs.id='fx29ExportCosts';
+   costs.onclick=()=>{
+    if(window.FlyxjCostExport?.open)window.FlyxjCostExport.open();
+    else alert('Cost export is loading. Refresh the app and try again.');
+   };
+   actions.append(select,reset,open,costs);bar.append(title,actions);
    document.getElementById('filterBar')?.after(bar);
   }
   for(const id of selected.keys())if(!state.orders.some(o=>o.id===id))selected.delete(id);
