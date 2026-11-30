@@ -365,6 +365,64 @@ app.get('/api/operations',auth,(req,res)=>{
   storage:persistent.enabled?'persistent':'ephemeral',
   recent:open.slice(-6).reverse().map(o=>({id:o.id,reference:ref(o),title:o.title,expected_date:o.expected_date||'',priority:o.priority||'normal',assigned_to:o.assigned_to||'',status:o.status}))});
 });
+// V29: User B cost ledger CSV. Generate on the authenticated server so Android
+// DownloadManager receives a real HTTPS attachment rather than an unsupported blob.
+function csvCostCell(value){
+ const raw=String(value===null||value===undefined?'':value).replace(/\0/g,'');
+ // Neutralize spreadsheet formulas in customer-supplied titles/tracking IDs.
+ const safe=/^[\s\u0000-\u001f]*[=+\-@\t\r\n]/.test(raw)?"'"+raw:raw;
+ return '"'+safe.replace(/"/g,'""')+'"';
+}
+function csvCostNumber(v){
+ if(v===null||v===undefined||v===''||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>1e9)return null;
+ return Math.round(Number(v)*100);
+}
+function costReportCSV(selected){
+ const header=['#','Order Reference','Product Title','Tracking ID',
+  'Making Cost (PKR)','Shipping Cost (PKR)','Total Cost (PKR)','Cost Status'];
+ const rows=[header.map(csvCostCell).join(',')];
+ let sumMaking=0,sumShipping=0,missing=0;
+ selected.forEach((o,i)=>{
+  const making=csvCostNumber(o.finance?.making_pkr);
+  const shipping=csvCostNumber(o.finance?.shipping_pkr);
+  if(making!==null)sumMaking+=making;
+  if(shipping!==null)sumShipping+=shipping;
+  const complete=making!==null&&shipping!==null;
+  if(!complete)missing++;
+  const format=v=>v===null?'':(v/100).toFixed(2);
+  rows.push([i+1,ref(o),o.title||'',o.shipping?.tracking_id||'',
+   format(making),format(shipping),complete?format(making+shipping):'',
+   complete?'Complete':'Missing cost'].map(csvCostCell).join(','));
+ });
+ // Grand total counts entered amounts only; blanks are never silently zeroed.
+ rows.push(['','GRAND TOTAL ('+selected.length+' orders)','','',
+  (sumMaking/100).toFixed(2),(sumShipping/100).toFixed(2),
+  ((sumMaking+sumShipping)/100).toFixed(2),
+  missing?'Includes '+missing+' incomplete orders':'All costs complete'].map(csvCostCell).join(','));
+ return '\uFEFF'+rows.join('\r\n')+'\r\n';
+}
+app.get('/api/orders/cost-export.csv',auth,(req,res)=>{
+ if(req.user.role!=='staff')return err(res,403,'Only production staff can export order costs');
+ const raw=req.query.ids;
+ if(typeof raw!=='string'||raw.length>11000||!(/^[1-9]\d{0,8}(?:,[1-9]\d{0,8})*$/.test(raw)))
+  return err(res,400,'Choose valid order IDs');
+ const ids=raw.split(',').map(Number);
+ if(ids.length<1||ids.length>1000||new Set(ids).size!==ids.length)
+  return err(res,400,'Select between 1 and 1000 unique orders');
+ const selected=[];
+ for(const id of ids){
+  const o=orders.find(row=>row.id===id&&canActive(req.user,row));
+  if(!o)return err(res,404,'Selected order missing or inaccessible. Refresh the order list.');
+  selected.push(o);
+ }
+ const filename='FLYXJ-Selected-Order-Costs-'+new Date().toISOString().slice(0,10)+'.csv';
+ res.set('Content-Type','text/csv; charset=utf-8');
+ res.set('Content-Disposition','attachment; filename="'+filename+'"');
+ res.set('Cache-Control','private, no-store, max-age=0');
+ res.set('X-Content-Type-Options','nosniff');
+ return res.status(200).send(costReportCSV(selected));
+});
+
 app.get('/api/orders',auth,(req,res)=>{
   const allowed=orders.filter(o=>canActive(req.user,o));
   res.json({orders:allowed.slice().reverse().map(publicOrder)});

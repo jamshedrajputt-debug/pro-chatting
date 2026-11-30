@@ -9,7 +9,7 @@ assert.doesNotThrow(()=>new vm.Script(js));
 assert.doesNotThrow(()=>new vm.Script(wise));
 assert.doesNotThrow(()=>new vm.Script(server));
 assert.match(html,/v21-luxe-sharing\.css/);
-assert.match(html,/v21-delivery-20261128/);
+assert.match(html,/v(?:21-delivery-20261128|29-cost-export-20261130)/,'shared order scripts remain cache busted');
 assert.match(js,/expectedDate:o\.expected_date\|\|''/);
 assert.match(js,/Delivery Date: /);
 assert.match(js,/deliveryLabel/);

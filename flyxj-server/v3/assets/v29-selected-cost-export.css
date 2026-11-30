@@ -1,0 +1,86 @@
+/* FLYXJ V29 · Staff cost CSV export, Emerald / Champagne Gold.
+   Existing Android WebView uses HTTPS downloads through DownloadManager. */
+.fx29-export-launch{background:#E8CDA0!important;border:1px solid #D7AF6A!important;
+ color:#184437!important;font-weight:850!important;box-shadow:0 4px 12px #082C2021}
+.fx29-export-launch:hover{background:#F3DCB1!important}
+.fx29-overlay{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;
+ background:#07221BCC;backdrop-filter:blur(7px);padding:17px;box-sizing:border-box}
+.fx29-panel{width:min(870px,100%);max-height:94dvh;overflow:auto;overscroll-behavior:contain;
+ border:1px solid #D1B684;border-radius:20px;background:#FFFEFA;color:#154A3C;
+ box-shadow:0 28px 80px #071A1469}
+.fx29-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+ padding:22px 26px;background:linear-gradient(112deg,#0B473A,#0F755B);color:#fff;border-bottom:3px solid #D2B482}
+.fx29-head small{font-size:10px;color:#E9CA94;font-weight:850;letter-spacing:.14em}
+.fx29-head h2{color:#fff;font-size:23px;margin:7px 0 8px;font-weight:830;letter-spacing:-.035em}
+.fx29-head p{color:#E1F0E7;font-size:12px;margin:0;line-height:1.6}
+.fx29-close{background:#FFFFFF18;color:#fff;border:1px solid #E1C68D77;border-radius:10px;
+ width:41px;height:41px;flex:0 0 41px;font-size:23px;cursor:pointer}
+.fx29-content{padding:21px 25px;display:grid;gap:15px}
+.fx29-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fx29-search{flex:1;min-width:220px;min-height:43px;border:1px solid #CDDBCF;border-radius:10px;
+ padding:10px 13px;background:#FAFDF8;color:#174937;font:600 12px system-ui}
+.fx29-filter{display:flex;align-items:center;gap:8px;font-size:11px;color:#2D6550;font-weight:700}
+.fx29-filter input{width:17px;height:17px;accent-color:#0D7058}
+.fx29-select-actions{display:flex;gap:8px}
+.fx29-soft{padding:10px 13px;min-height:41px;background:#EEF7ED;border:1px solid #D4E6D6;
+ border-radius:10px;color:#165D4A;font-size:11px;font-weight:800;cursor:pointer}
+.fx29-count{font-size:11px;font-weight:850;color:#856735;letter-spacing:.035em}
+.fx29-list{max-height:38vh;min-height:115px;overflow-y:auto;overscroll-behavior:contain;
+ display:grid;align-content:start;gap:7px;padding:8px;background:#F6F7F1;border:1px solid #E2E8DC;border-radius:12px}
+.fx29-order{display:grid;grid-template-columns:22px minmax(110px,1.3fr) minmax(110px,.9fr) minmax(170px,1.1fr);
+ align-items:center;gap:12px;cursor:pointer;padding:13px 12px;background:#fff;
+ border:1px solid #E1E8DA;border-radius:10px}
+.fx29-order:hover{background:#F1F8F1;border-color:#C5D7C4}
+.fx29-order input{width:18px;height:18px;accent-color:#11745D}
+.fx29-order-info{min-width:0;display:grid;gap:5px}
+.fx29-order-info strong{font-size:12px;color:#143F35;overflow-wrap:anywhere}
+.fx29-order-info span,.fx29-tracking{font-size:11px;color:#687E6F;overflow-wrap:anywhere}
+.fx29-tracking{font-weight:700}
+.fx29-costs{display:grid;grid-template-columns:1fr 1fr;gap:4px 7px}
+.fx29-costs span{font-size:10px;color:#517564;font-variant-numeric:tabular-nums}
+.fx29-costs strong{grid-column:1/-1;font-size:11px;color:#125842;font-variant-numeric:tabular-nums}
+.fx29-empty{font-size:12px;color:#738775;padding:17px;text-align:center}
+.fx29-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fx29-summary-card{background:#ECF6ED;border:1px solid #D5E6D5;padding:15px;border-radius:12px;display:grid;gap:8px}
+.fx29-summary-card:last-child{background:linear-gradient(125deg,#0E5949,#0C735C);border-color:#C6AD7E}
+.fx29-summary-card span{font-size:11px;font-weight:780;color:#517462}
+.fx29-summary-card strong{font-size:23px;font-weight:850;color:#10523F;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.fx29-summary-card:last-child span{color:#E6CF9D}
+.fx29-summary-card:last-child strong{color:#fff}
+.fx29-note{padding:13px 14px;background:#FBF4E5;border:1px solid #E7D5AE;color:#775F3C;
+ font-size:11px;line-height:1.7;border-radius:10px;margin:0}
+.fx29-download{display:flex;justify-content:center;align-items:center;min-height:47px;padding:11px 16px;
+ background:linear-gradient(120deg,#147B64,#0B594A);border:1px solid #0D6452;border-radius:11px;
+ color:#fff!important;text-decoration:none!important;font-size:13px;font-weight:850;cursor:pointer}
+.fx29-download[aria-disabled="true"]{opacity:.48;cursor:not-allowed}
+.fx29-feedback{min-height:17px;margin:0;font-size:11px;color:#527763;font-weight:680}
+.fx29-overlay :is(button,input,a):focus-visible{outline:3px solid #C8AA77!important;outline-offset:2px!important}
+@media(max-width:700px){
+ .fx29-overlay{align-items:flex-end;padding:0}
+ .fx29-panel{width:100%;max-height:95dvh;border-radius:19px 19px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .fx29-head{padding:16px 18px}
+ .fx29-head h2{font-size:20px}
+ .fx29-content{padding:15px;gap:11px}
+ .fx29-search{min-width:100%;width:100%}
+ .fx29-select-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .fx29-order{grid-template-columns:22px minmax(0,1fr);gap:5px 11px;padding:11px}
+ .fx29-order input{grid-row:1/4;align-self:start;margin-top:4px}
+ .fx29-tracking{grid-column:2}
+ .fx29-costs{grid-column:2;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .fx29-costs strong{grid-column:auto}
+ .fx29-list{max-height:36dvh}
+ .fx29-totals{gap:5px}
+ .fx29-summary-card{padding:10px 7px}
+ .fx29-summary-card span{font-size:9px}
+ .fx29-summary-card strong{font-size:clamp(14px,3.8vw,19px)}
+}
+body[data-fx-theme="dark"] .fx29-panel{background:#1C362D;color:#E6F1E7}
+body[data-fx-theme="dark"] .fx29-list{background:#142820;border-color:#3B5945}
+body[data-fx-theme="dark"] .fx29-order{background:#284538;border-color:#44614D}
+body[data-fx-theme="dark"] .fx29-order-info strong{color:#F1F4EC}
+body[data-fx-theme="dark"] .fx29-tracking,body[data-fx-theme="dark"] .fx29-order-info span{color:#C1D3C3}
+body[data-fx-theme="dark"] .fx29-summary-card{background:#2B483A;border-color:#486B55}
+body[data-fx-theme="dark"] .fx29-summary-card span{color:#C7DAC9}
+body[data-fx-theme="dark"] .fx29-summary-card strong{color:#F1F5EA}
+body[data-fx-theme="dark"] .fx29-summary-card:last-child{background:#0E624F}
+@media(prefers-reduced-motion:reduce){.fx29-panel,.fx29-download{transition:none!important}}
