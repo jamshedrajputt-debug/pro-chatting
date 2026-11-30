@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="FlyXJ Studio">
 <meta name="application-name" content="FlyXJ Studio">
 <meta name="description" content="FlyXJ order operations dashboard: dress orders, photos and shipment tracking.">
-<title>FLYXJ · Production Command Centre</title>
+<title>FLYXJ · Atelier Luxe · Production Studio</title>
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="stylesheet" href="/assets/style-v3.css?v=edit-delete-wa-20261122">
 <link rel="stylesheet" href="/assets/order-actions.css?v=edit-delete-wa-2">
@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/assets/v27-clean-ultra.css?v=flyxj-v27-20261129">
 <link rel="stylesheet" href="/assets/v28-images-with-text.css?v=flyxj-v28-20261129">
 <link rel="stylesheet" href="/assets/v29-selected-cost-export.css?v=flyxj-v29-20261130">
+<link rel="stylesheet" href="/assets/v30-atelier-luxe.css?v=flyxj-v30-20261130">
 <script defer src="/assets/flyxj-money-inputs.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/flyxj-money-dashboard.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/two-way-notifications.js?v=flyxj-v14-open-alert-20261128"></script>
@@ -45,6 +46,7 @@
 <script defer src="/assets/v13-command-center.js?v=flyxj-v16-unified-20261128"></script>
 <script defer src="/assets/v23-settings.js?v=flyxj-v23-20261128"></script>
 <script defer src="/assets/v25-ultra-pro-max.js?v=flyxj-v25-20261129"></script>
+<script defer src="/assets/v30-atelier-luxe.js?v=flyxj-v30-20261130"></script>
 </head>
 <body>
 <div class="login-shell" id="loginShell">
@@ -67,7 +69,7 @@
 <div id="dashboardShell" class="dashboard-shell hidden">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-inner">
-      <div class="brand sidebar-brand"><span class="brand-mark">FX</span><span>FLYXJ<small>ORDER STUDIO</small></span></div>
+      <div class="brand sidebar-brand"><span class="brand-mark">FX</span><span>FLYXJ<small>ATELIER LUXE · V30</small></span></div>
       <div class="nav-label">WORKSPACE</div>
       <nav class="sidebar-nav" aria-label="Primary">
         <button class="nav-link active" type="button" data-nav="overview"><span class="nav-symbol">▦</span> Overview</button>
@@ -77,15 +79,15 @@
         <button class="nav-link staff-only hidden" type="button" data-nav="team"><span class="nav-symbol">♙</span> Staff & Backup</button>
         <button class="nav-link" type="button" data-nav="settings"><span class="nav-symbol">⚙</span> Settings</button>
       </nav>
-      <div class="sidebar-bottom"><div class="sidebar-info"><span class="pulse"></span> Connected to FlyXJ server</div><button class="nav-link logout-link" id="logoutButton" type="button"><span class="nav-symbol">↪</span> Log out</button></div>
+      <div class="sidebar-bottom"><div class="fx30-sidebar-signature"><span aria-hidden="true">✦</span> CRAFTED FOR EXCELLENCE</div><div class="sidebar-info"><span class="pulse"></span> Connected to FlyXJ server</div><button class="nav-link logout-link" id="logoutButton" type="button"><span class="nav-symbol">↪</span> Log out</button></div>
     </div>
   </aside>
   <div class="main-wrap">
     <header class="topbar"><button type="button" class="icon-button menu-button" id="menuToggle" aria-label="Open menu">☰</button>
-      <div class="topbar-breadcrumb">WORKSPACE <span>/</span> <strong id="breadcrumb">Overview</strong></div>
+      <div class="topbar-breadcrumb">ATELIER <span>/</span> <strong id="breadcrumb">Overview</strong></div>
       <div class="topbar-actions"><button class="btn btn-ghost btn-refresh" type="button" id="refreshButton"><span aria-hidden="true">↻</span> Sync</button><button class="icon-button notification-button" id="notificationButton" type="button" title="Latest updates">♧ <span id="notificationCount" class="notification-count hidden">0</span></button><span class="top-divider"></span><span class="user-avatar" id="userAvatar">FX</span><span class="user-details"><b id="userName">User</b><small id="userRole">Customer</small></span></div></header>
     <main class="page-content">
-      <div class="page-intro"><div><div class="eyebrow dark">FLYXJ · PRODUCTION CONTROL CENTRE</div><h1 id="viewHeading">Overview</h1><p class="muted" id="viewSubtitle">Your orders, progress and updates in one place.</p></div>
+      <div class="page-intro"><div><div class="eyebrow dark">FLYXJ · PRODUCTION CONTROL CENTRE <span class="fx30-edition">ATELIER LUXE · V30</span></div><h1 id="viewHeading">Overview</h1><p class="muted" id="viewSubtitle">Your orders, progress and updates in one place.</p></div>
         <button type="button" class="btn btn-primary" id="addOrderButton"><span class="plus">+</span> New order</button></div>
       <details class="fx25-data-notice"><summary><span class="fx25-notice-dot" aria-hidden="true">✓</span> Your private business workspace <span class="fx25-notice-end">Data &amp; backup details</span></summary><p>Order records are stored in your configured private storage when connected. Keep regular encrypted backups; check the live storage status in Staff &amp; Backup.</p></details>
       <section class="fx25-hero" id="fx25Hero" aria-label="Production focus">
