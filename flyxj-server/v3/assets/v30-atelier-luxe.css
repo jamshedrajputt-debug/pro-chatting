@@ -252,3 +252,16 @@ body[data-fx-theme="dark"] .tracking-box{background:#284838!important;border-col
  html{scroll-behavior:auto!important}
  .stat-card,.btn,.fx27-view-order,.nav-link{transition:none!important;transform:none!important}
 }
+
+/* The edition signifier is intentionally understated; no distracting badges. */
+.fx30-edition{display:inline-block;margin-left:12px;padding:5px 10px;border:1px solid #E0CBA6;border-radius:100px;
+ background:#F8F0E1;color:#8A6F45;font-size:8px;letter-spacing:.15em;font-weight:850;vertical-align:middle}
+.fx30-date{margin-top:10px;display:inline-flex;align-items:center;gap:6px;color:#967A4C;font-weight:730;font-size:11px;letter-spacing:.03em}
+.fx30-sidebar-signature{color:#DCC394;font-size:9px;letter-spacing:.15em;font-weight:760;margin:0 6px 13px;display:flex;align-items:center;gap:8px}
+.fx30-sidebar-signature span{font-size:15px;line-height:1}
+body[data-fx-theme="dark"] .fx30-edition{background:#403F2D;color:#E8D39C;border-color:#756A47}
+body[data-fx-theme="dark"] .fx30-date{color:#DBC58E}
+@media(max-width:780px){
+ .fx30-edition{font-size:8px;padding:4px 8px;margin-left:6px}
+ .fx30-date{margin-top:6px;font-size:10px}
+}
