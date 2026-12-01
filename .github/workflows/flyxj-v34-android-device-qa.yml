@@ -1,0 +1,41 @@
+name: FlyXJ V34 Android Mobile Device QA
+on:
+  push:
+    branches: [feature/flyxj-v34-mobile-qa]
+  pull_request:
+    branches: [flyxj-orders-render-free]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android-webview-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install existing project and browser testing dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund jsdom@26 playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Validate JavaScript syntax and backend API
+        run: |
+          node --check flyxj-server/v3/assets/v33-signature-studio.js
+          node --check flyxj-server/v3/tests/v34-android-device-browser.test.js
+          node --check flyxj-server/v3/server.js
+      - name: Samsung Ultra, Infinix, small Android, tablet and desktop browser interaction tests
+        run: node --test flyxj-server/v3/tests/v34-android-device-browser.test.js
+      - name: Existing Signature Studio, V32 permissions and full business regression
+        run: |
+          node --test flyxj-server/v3/tests/v33-signature-studio.test.js flyxj-server/v3/tests/v32-ultra-workspace.test.js flyxj-server/v3/tests/v32-api-smoke.test.js flyxj-server/v3/tests/integration.test.js flyxj-server/v3/tests/order-actions.test.js
+      - name: Save device screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlyXJ-V34-Android-Viewport-Screenshots
+          path: artifacts/v34-mobile/
+          if-no-files-found: warn
