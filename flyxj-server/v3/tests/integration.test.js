@@ -194,8 +194,9 @@ test('FLYXJ V3: authenticated PDF orders, approval, shipment, profit, chat, back
   assert.equal(report.rows[0].profit_usd,50);
   assert.ok(report.weekly.length===10&&report.monthly.length===12);
   assert.equal((await api('/api/finance.csv',a)).status,200);
-  const summary=await api('/api/orders/'+order.id+'/summary.pdf',a);
-  assert.equal(summary.status,200,'summary pdf');
+  assert.equal((await api('/api/orders/'+order.id+'/summary.pdf',a)).status,403,'User A cannot access private cost summary');
+  const summary=await api('/api/orders/'+order.id+'/summary.pdf',b);
+  assert.equal(summary.status,200,'User B may download cost summary PDF');
   assert.match((await summary.text()).slice(0,10),/^%PDF/);
   const c1=await api('/api/chat',a,'POST',{message:'Is the parcel on its way?'});
   assert.equal(c1.status,201);
