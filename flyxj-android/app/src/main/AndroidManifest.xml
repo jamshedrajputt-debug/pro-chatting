@@ -14,6 +14,7 @@
             </intent-filter>
         </activity>
         <service android:name=".AlertPollJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
+        <service android:name=".ApkUpdatePollJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
         <provider android:name=".ShareFileProvider" android:authorities="com.flyxj.orders.downloadfix.share" android:exported="false" android:grantUriPermissions="true" />
     </application>
 </manifest>

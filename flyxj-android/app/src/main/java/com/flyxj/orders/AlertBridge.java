@@ -76,7 +76,9 @@ public final class AlertBridge {
                 JSONObject x=new JSONObject(json);
                 String id=x.optString("id",""),title=x.optString("title","FLYXJ update"),
                     body=x.optString("body","New activity"),url=x.optString("url","/"),at=x.optString("at","");
-                if(!id.matches("[a-zA-Z0-9:_-]{1,180}")||!url.matches("/(?:order/[1-9][0-9]{0,8}|chat)"))
+                boolean officialUpdate=id.matches("official-apk-update-v[1-9][0-9]*") && "/".equals(url);
+                if(!id.matches("[a-zA-Z0-9:_-]{1,180}")||
+                   !(url.matches("/(?:order/[1-9][0-9]{0,8}|chat)")||officialUpdate))
                     return;
                 String username=activity.getSharedPreferences(PREFS,Context.MODE_PRIVATE).getString("activeUser","");
                 if(username.isEmpty())return;
