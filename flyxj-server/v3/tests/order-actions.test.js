@@ -29,7 +29,7 @@ function mount(){
  return {dom,d,requests,order};
 }
 test('User A has no WhatsApp link generator and cannot forward via authenticated backend',async()=>{
- const {dom,order,requests}=mount();
+ const {dom,d,order,requests}=mount();
  try{
   const alerts=[];dom.window.alert=msg=>alerts.push(String(msg));
   assert.equal(dom.window.FlyxjOrderActions.link,undefined,'No client-side link generation available');
@@ -37,7 +37,11 @@ test('User A has no WhatsApp link generator and cannot forward via authenticated
   await dom.window.FlyxjOrderActions.share(order);
   const attempted=requests.find(x=>x.url.includes('/whatsapp'));
   assert.equal(attempted,undefined,'User A never makes a WhatsApp send request');
-  assert.ok(alerts.some(x=>x.includes('User B')),'blocked customer sees permission warning');
+  assert.equal(alerts.length,0,'opening the permitted share dialog does not error');
+  const buttons=Array.from(d.querySelectorAll('#flyxjActionOverlay button')).map(x=>x.textContent);
+  assert.ok(buttons.some(x=>x.includes('Share original PDF')),'User A can initiate sharing their own file');
+  assert.equal(buttons.some(x=>x.includes('Share ALL')),false,'staff-only bulk sharing remains hidden');
+  assert.equal(buttons.some(x=>x.includes('maker image')),false,'staff-only maker image sharing remains hidden');
  }finally{dom.window.close()}
 });
 test('Order Edit modal appears for either account and contains replacement PDF/photos',async()=>{
