@@ -1,0 +1,51 @@
+/* FlyXJ Ultra — presentation-only enhancements; preserves chat behaviour */
+:root {
+  --primary-bg: #090b11;
+  --secondary-bg: #111722;
+  --tertiary-bg: #182130;
+  --accent-bg: #212d3d;
+  --border-color: #334052;
+  --blue: #cba76a;
+  --blue-hover: #e0bc80;
+  --message-bg-me: #705329;
+  --message-bg-other: #212d3d;
+  --input-bg: #182130;
+}
+body {
+  background: radial-gradient(circle at 80% 0%, rgba(203,167,106,.10), transparent 36%), var(--primary-bg);
+  color: #f5f0e7;
+}
+.auth-card, .modal-content, .chat-sidebar, .chat-header {
+  border: 1px solid rgba(203,167,106,.17);
+  box-shadow: 0 12px 40px rgba(0,0,0,.23);
+}
+.auth-card { border-radius: 24px; }
+.auth-card h2 { letter-spacing: .02em; }
+.chat-header { backdrop-filter: blur(12px); }
+.chat-item { transition: background .2s ease, transform .2s ease; }
+.chat-item:hover { transform: translateX(2px); }
+button { transition: filter .18s ease, transform .18s ease, background .18s ease; }
+button:hover { filter: brightness(1.08); }
+button:active { transform: scale(.98); }
+button:focus-visible, input:focus-visible, a:focus-visible {
+  outline: 2px solid #e0bc80;
+  outline-offset: 3px;
+}
+#profileModal .modal-content { max-height: 88dvh; overflow-y: auto; }
+.ultra-security-hint { color: #b6c2d2; font-size: 12px; line-height: 1.55; margin: 4px 0 14px; }
+.ultra-security-heading { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.ultra-password-row { display: flex; align-items: stretch; gap: 8px; }
+.ultra-password-row input { flex: 1; min-width: 0; }
+.ultra-password-row button { align-self: flex-start; padding: 12px 14px; background: #263346; color: #f3dfb9; }
+.ultra-password-status { font-size: 12px; min-height: 18px; margin-bottom: 12px; color: #b6c2d2; }
+.ultra-password-status[data-state="error"] { color: #ff9b9b; }
+.ultra-password-status[data-state="success"] { color: #9ae3bd; }
+@media (max-width: 768px) {
+  .chat-header { padding: 12px; }
+  .header-actions { gap: 2px; }
+  .header-btn { padding: 8px; }
+  .modal-content { width: min(94vw, 480px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
