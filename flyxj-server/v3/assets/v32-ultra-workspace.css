@@ -1,0 +1,40 @@
+/* FlyXJ V32 ultra workspace navigation: no changes to existing data UI. */
+.fx32-hub-trigger{min-height:39px;padding:8px 12px;border-radius:11px;border:1px solid #c6a670;
+background:linear-gradient(120deg,#0c5142,#17745e);color:#f8e9cb;font:750 11px system-ui;white-space:nowrap;cursor:pointer}
+.fx32-hub-trigger:hover{filter:brightness(1.12)}
+.fx32-hub-trigger:focus-visible,.fx32-hub-panel button:focus-visible,.fx32-hub-input:focus-visible{outline:3px solid #e0c48f;outline-offset:2px}
+.fx32-connection{display:inline-flex;align-items:center;white-space:nowrap;font:700 10px system-ui;color:#18654a}
+.fx32-connection.fx32-offline{color:#b44a40}
+.fx32-hub-backdrop{position:fixed;inset:0;z-index:1800;display:flex;align-items:flex-start;justify-content:center;
+padding:clamp(18px,10vh,100px) 12px 18px;box-sizing:border-box;background:#061f1acf;backdrop-filter:blur(8px)}
+.fx32-hub-panel{width:min(550px,100%);max-height:83dvh;overflow:hidden;display:flex;flex-direction:column;
+border-radius:21px;border:1px solid #d1b987;background:#fffefa;box-shadow:0 25px 80px #03190f94}
+.fx32-hub-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 23px 15px;
+background:linear-gradient(115deg,#0c4639,#166b55)}
+.fx32-hub-header small{font:800 9px system-ui;letter-spacing:.17em;color:#e9c88c}
+.fx32-hub-header h2{margin:6px 0 0;color:#fff;font:760 25px system-ui;letter-spacing:-.035em}
+.fx32-hub-close{width:39px;height:39px;border:1px solid #f5deaf60;border-radius:10px;background:#ffffff20;color:white;font-size:24px;cursor:pointer}
+.fx32-hub-input{display:block;min-height:50px;margin:15px 18px 8px;width:calc(100% - 36px);box-sizing:border-box;
+border:1px solid #d5e0d7;border-radius:12px;background:#f6faf5;padding:10px 14px;color:#164a3a;font:600 14px system-ui}
+.fx32-hub-results{padding:4px 18px 15px;overflow:auto;display:grid;gap:7px}
+.fx32-hub-result{display:flex;align-items:center;text-align:left;gap:14px;width:100%;padding:12px;
+border:1px solid #e1e9df;border-radius:12px;background:#fff;color:#1b4b3a;cursor:pointer}
+.fx32-hub-result:hover{background:#f3f7ef;border-color:#d7bd89}
+.fx32-hub-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:#edf5e9;color:#26745c;font-size:19px}
+.fx32-hub-result-copy{display:grid;gap:3px;flex:1;min-width:0}
+.fx32-hub-result-copy strong{font:760 13px system-ui}
+.fx32-hub-result-copy small{font:500 11px system-ui;color:#768b7d}
+.fx32-hub-arrow{color:#b9965a}
+.fx32-hub-empty{padding:25px 9px;color:#718776;text-align:center}
+.fx32-hub-footer{padding:12px 20px;background:#f4f7f1;border-top:1px solid #e5ebe1;color:#738979;font:550 10px system-ui}
+body[data-fx-theme="dark"] .fx32-hub-panel{background:#1d362c;border-color:#657256}
+body[data-fx-theme="dark"] .fx32-hub-result{background:#294539;border-color:#526b58;color:#f0f1e7}
+body[data-fx-theme="dark"] .fx32-hub-result-copy small{color:#b4c9bb}
+body[data-fx-theme="dark"] .fx32-hub-input{background:#294539;color:#f0f1e7;border-color:#506b59}
+body[data-fx-theme="dark"] .fx32-hub-footer{background:#1c332a;border-color:#45624b;color:#c2cebf}
+@media(max-width:900px){.fx32-connection{display:none}}
+@media(max-width:700px){.fx32-hub-trigger{padding:8px 10px;font-size:0}.fx32-hub-trigger::after{content:'✦';font-size:17px}
+.fx32-hub-backdrop{align-items:flex-end;padding:0}
+.fx32-hub-panel{max-height:90dvh;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.fx32-hub-header{padding:18px}}
+@media(prefers-reduced-motion:reduce){.fx32-hub-backdrop{backdrop-filter:none}}
