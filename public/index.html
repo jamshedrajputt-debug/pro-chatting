@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="advanced-styles.css">
+    <link rel="stylesheet" href="ultra-luxe.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -113,9 +114,19 @@
         <h2>Settings</h2>
         <div class="settings-section">
             <h3>Profile</h3>
-            <input id="oldPass" type="password" placeholder="Current Password">
+            <h3 class="ultra-security-heading"><i class="fas fa-shield-alt"></i> Account security</h3>
+            <p class="ultra-security-hint">Enter your current password to save changes. Changing your password also re-encrypts your private messaging key.</p>
+            <div class="ultra-password-row">
+                <input id="oldPass" type="password" autocomplete="current-password" placeholder="Current password" aria-label="Current password">
+                <button type="button" onclick="toggleUltraPassword('oldPass',this)" aria-label="Show current password">Show</button>
+            </div>
             <input id="newUser" placeholder="New Username (optional)">
-            <input id="newPass" type="password" placeholder="New Password (optional)">
+            <div class="ultra-password-row">
+                <input id="newPass" type="password" autocomplete="new-password" placeholder="New password (optional, 8+ characters)" aria-label="New password" oninput="updateUltraPasswordStatus()">
+                <button type="button" onclick="toggleUltraPassword('newPass',this)" aria-label="Show new password">Show</button>
+            </div>
+            <input id="confirmNewPass" type="password" autocomplete="new-password" placeholder="Confirm new password" aria-label="Confirm new password" oninput="updateUltraPasswordStatus()">
+            <p id="ultraPasswordStatus" class="ultra-password-status" role="status" aria-live="polite">Use at least 8 characters for a new password.</p>
             <input id="newAvatarUrl" placeholder="New avatar URL (optional)">
             <input id="newAvatarFile" type="file" accept="image/*" class="file-input">
         </div>
