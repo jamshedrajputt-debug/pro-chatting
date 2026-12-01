@@ -55,6 +55,7 @@ public final class UpdateManager {
     }
 
     public UpdateManager(Activity activity) { this.activity = activity; }
+    public void checkFromNotification(){ promptedVersion=0;lastChecked=0;check(); }
 
     /** Poll only on foreground opens. A signed release must exist before we notify. */
     public void check() {
@@ -132,28 +133,7 @@ public final class UpdateManager {
     }
 
     private void postUpdateNotification(int version){
-        if(Build.VERSION.SDK_INT>=33
-            &&activity.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
-                !=PackageManager.PERMISSION_GRANTED)return;
-        NotificationManager manager=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
-        if(manager==null)return;
-        if(Build.VERSION.SDK_INT>=26){
-            NotificationChannel channel=new NotificationChannel(CHANNEL,
-                "FlyXJ app updates",NotificationManager.IMPORTANCE_DEFAULT);
-            channel.setDescription("Official FlyXJ Android APK updates and downloads");
-            manager.createNotificationChannel(channel);
-        }
-        Intent open=new Intent(activity,MainActivity.class);
-        open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pending=PendingIntent.getActivity(activity,version,open,
-            PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder notification=Build.VERSION.SDK_INT>=26?
-            new Notification.Builder(activity,CHANNEL):new Notification.Builder(activity);
-        notification.setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle("FlyXJ v"+version+" update available")
-            .setContentText("Open FlyXJ to download and install the signed APK.")
-            .setContentIntent(pending).setAutoCancel(true);
-        manager.notify(202600+version,notification.build());
+        ApkUpdatePollJob.notifyIfNewer(activity,version);
     }
     private void startDownload(String url,int version) {
         try {
