@@ -43,9 +43,34 @@
    return {version:v,apk:info.apk,notes:''};
   }catch{return null}
  }
+ function alertNewRelease(release){
+  // Never request notification permission or attempt silent installation.
+  // An already-approved Android bridge can surface the new release on the
+  // lock screen. The deep link returns to the trusted app update dialog.
+  if(location.origin!=='https://flyxj-order-manager-free.onrender.com')return;
+  const storageKey='flyxj-apk-notified-v'+release.version;
+  try{if(localStorage.getItem(storageKey)==='1')return}catch{}
+  const title='FLYXJ · Android update v'+release.version;
+  const body='A verified signed APK update is available. Open FlyXJ to review and download it.';
+  try{
+   if(typeof window.FlyxjAlerts?.notify==='function'){
+    window.FlyxjAlerts.notify(JSON.stringify({
+     id:'official-apk-update-v'+release.version,title,body,url:'/',
+     at:new Date().toISOString()
+    }));
+    try{localStorage.setItem(storageKey,'1')}catch{}
+   }else if('Notification' in window&&Notification.permission==='granted'){
+    const note=new Notification(title,{body,tag:'flyxj-apk-update-v'+release.version});
+    note.onclick=()=>{window.focus();location.assign('/')};
+    try{localStorage.setItem(storageKey,'1')}catch{}
+   }
+  }catch(error){console.warn('FLYXJ APK notification unavailable:',error.message)}
+ }
  async function check(){
   const release=await latest();
-  if(!release||release.version<=installed||document.getElementById('flyxj-android-update-notice'))return;
+  if(!release||release.version<=installed)return;
+  alertNewRelease(release);
+  if(document.getElementById('flyxj-android-update-notice'))return;
   const key='flyxj-update-v'+release.version+'-later';
   try{if(sessionStorage.getItem(key)==='1')return}catch{}
   const mask=document.createElement('div');
