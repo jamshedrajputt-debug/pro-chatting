@@ -99,7 +99,8 @@ async function run(){
  logs='';start();await healthy();
  assert.equal((await login('userb','staff-test-password-12345')).status,401,'old password invalid after cold start');
  assert.equal((await login('userb','Secure-Staff-2026-NEW')).status,200,'new password survives cold start');
- assert.equal((await get('/api/me',b2)).status,401,'pre-rotation cookie still invalid after cold start');
+ assert.equal((await get('/api/me',b)).status,401,'original cookie invalid after restart');
+ assert.equal((await get('/api/me',b2)).status,200,'new cookie valid after restart');
  assert.equal((await login('maker2','Maker-Updated-2026')).status,200,'staff changed password survives restart');
  assert.equal((await login('usera','customer-test-password-12345')).status,200,'User A credentials untouched');
  console.log('PASS V31 User B password rotation, staff accounts, authenticated CSRF, persisted hashes, restart revocation and original orders');
