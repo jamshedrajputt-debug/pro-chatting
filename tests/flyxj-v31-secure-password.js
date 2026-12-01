@@ -18,6 +18,23 @@ assert.match(ui,/\/api\/account\/change-password/);
 assert.ok(!/getUserMedia|MediaRecorder|RTCPeerConnection|camera\.open/i.test(ui),'no covert recording or camera activation');
 assert.match(css,/body\[data-fx-theme="dark"\]/);
 assert.match(css,/@media\(max-width:780px\)/);
+const quick=read('assets/v31-quick-find.js');
+assert.doesNotThrow(()=>new vm.Script(quick),'V31 quick find parses');
+assert.match(html,/id="fx31QuickFind"/,'new quick find trigger on real website');
+assert.match(html,/v31-quick-find\.js\?v=flyxj-v31-20261201/);
+assert.match(quick,/typeof state!=='undefined'&&!!state\.me/,'order search requires authenticated account');
+assert.match(quick,/state\.orders\.some\(allowed=>allowed\.id===o\.id\)/,'open verifies order still accessible');
+assert.match(quick,/e\.ctrlKey\|\|e\.metaKey/,'keyboard shortcut supported');
+assert.match(quick,/e\.key==='Escape'/,'keyboard Escape available');
+assert.ok(!/fetch\(|getUserMedia|MediaRecorder|RTCPeerConnection/.test(quick),'no additional server or media access');
+const searchWindow={},searchDoc={readyState:'loading',addEventListener(){}};
+vm.runInNewContext(quick,{window:searchWindow,document:searchDoc});
+const dataset=[{id:1,title:'Black Leather Jacket',reference:'FXJ-001',shipping:{tracking_id:'DHL-007'},size:'XL'},
+ {id:2,title:'Rider Gloves',reference:'FXJ-002',shipping:{tracking_id:'UPS-008'},size:'M'}];
+assert.equal(searchWindow.FlyxjV31Find.find(dataset,'DHL').length,1,'tracking search');
+assert.equal(searchWindow.FlyxjV31Find.find(dataset,'GLOVES').length,1,'case-insensitive title search');
+assert.equal(searchWindow.FlyxjV31Find.find(dataset,'FXJ-002')[0].id,2,'reference search');
+
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'flyxj-v31-password-'));
 fs.writeFileSync(path.join(dir,'orders.json'),'[]');
 const port=19865,base='http://127.0.0.1:'+port;
