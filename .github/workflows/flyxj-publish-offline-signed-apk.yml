@@ -4,6 +4,7 @@ on:
     branches:
       - flyxj-android-apk-build-20261123
       - flyxj-android-v10-batch-share-20261128
+      - feature/flyxj-android-v21-apk-alerts
     paths:
       - 'flyxj-android/releases/*.ready'
   workflow_dispatch:
