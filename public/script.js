@@ -723,7 +723,6 @@ async function login() {
         }
         
         const data = await response.json();
-        console.log("Login response:", data);
         if (!data.success) {
             alert(data.error);
             return;
@@ -977,9 +976,42 @@ function closeProfile() {
     document.getElementById("oldPass").value = "";
     document.getElementById("newUser").value = "";
     document.getElementById("newPass").value = "";
+    document.getElementById("confirmNewPass").value = "";
+    updateUltraPasswordStatus();
     document.getElementById("newAvatarUrl").value = "";
     const fileInput = document.getElementById("newAvatarFile");
     if (fileInput) fileInput.value = "";
+}
+
+function toggleUltraPassword(inputId, button) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const visible = input.type === "password";
+    input.type = visible ? "text" : "password";
+    button.textContent = visible ? "Hide" : "Show";
+    button.setAttribute("aria-label", (visible ? "Hide " : "Show ") + (inputId === "oldPass" ? "current" : "new") + " password");
+}
+
+function updateUltraPasswordStatus() {
+    const password = document.getElementById("newPass")?.value || "";
+    const confirm = document.getElementById("confirmNewPass")?.value || "";
+    const status = document.getElementById("ultraPasswordStatus");
+    if (!status) return;
+    status.dataset.state = "";
+    if (!password && !confirm) {
+        status.textContent = "Use at least 8 characters for a new password.";
+    } else if (password.length < 8) {
+        status.dataset.state = "error";
+        status.textContent = "Your new password needs at least 8 characters.";
+    } else if (confirm && password !== confirm) {
+        status.dataset.state = "error";
+        status.textContent = "Passwords do not match.";
+    } else if (password === confirm) {
+        status.dataset.state = "success";
+        status.textContent = "Passwords match.";
+    } else {
+        status.textContent = "Confirm your new password to continue.";
+    }
 }
 
 async function updateProfile() {
@@ -991,7 +1023,22 @@ async function updateProfile() {
     }
 
     const newPassword = document.getElementById("newPass").value;
+    const confirmPassword = document.getElementById("confirmNewPass").value;
     const oldPassword = document.getElementById("oldPass").value;
+    if (!oldPassword) {
+        alert("Enter your current password before saving changes.");
+        return;
+    }
+    if (newPassword || confirmPassword) {
+        if (newPassword.length < 8) {
+            alert("New password must contain at least 8 characters.");
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            alert("New password and confirmation must match.");
+            return;
+        }
+    }
     const newUsername = document.getElementById("newUser").value.trim();
     let encryptedPrivate = null;
 
@@ -1041,6 +1088,11 @@ async function updateProfile() {
 
     user = data.newUsername || user;
     avatar = data.avatar || getDefaultAvatar(user);
+    // Clear the previous plaintext session key after rotating its encrypted backup.
+    if (newPassword && encryptedPrivate) {
+        localStorage.removeItem("sessionPrivateKey");
+        // The current in-memory key remains usable until the next authenticated login.
+    }
     localStorage.setItem("savedUsername", user);
     
     // Save chat color if changed
