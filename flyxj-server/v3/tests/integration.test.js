@@ -182,10 +182,11 @@ test('FLYXJ V3: authenticated PDF orders, approval, shipment, profit, chat, back
   const customerOrder=(await (await api('/api/orders/'+order.id,a)).json()).order;
   assert.equal(customerOrder.shipping.tracking_id,'AB12345678');
   assert.equal(customerOrder.shipping.courier,'DHL');
-  assert.equal(customerOrder.finance.sale_pkr,40000);
+  assert.equal(customerOrder.finance.sale_pkr,null,'legacy selling price must not be treated as net revenue');
   const report=(await (await api('/api/finance',a)).json());
   assert.equal(report.count,1);
-  assert.equal(report.totals.sale_pkr,40000);
+  assert.equal(report.totals.sale_pkr,0,'selling price is excluded from current profit model');
+  assert.equal(report.totals.income_pkr,40000,'User A net earning is revenue');
   assert.equal(report.totals.making_pkr,22000);
   assert.equal(report.totals.shipping_pkr,3000);
   assert.equal(report.totals.cost_pkr,25000);
