@@ -1,0 +1,29 @@
+/* V31 security interaction panel on top of Atelier Luxe V30 */
+.fx31-security{margin-top:18px;padding:17px 15px;border-radius:15px;border:1px solid #DDDFD0;background:linear-gradient(145deg,#F7F6EC,#F1F8F0)}
+.fx31-security-top{display:flex;gap:11px;align-items:center;margin-bottom:15px}
+.fx31-security-top>span{display:grid;place-items:center;width:37px;height:37px;min-width:37px;border:1px solid #DAC8A5;border-radius:10px;background:#F9EED5;color:#977341;font-size:19px}
+.fx31-security-top strong{display:block;color:#164E3B;font-size:14px;letter-spacing:-.025em}
+.fx31-security-top small{display:block;color:#698174;font-size:10px;margin-top:3px}
+.fx31-security form{display:grid;gap:8px}
+.fx31-security form>label:not(.fx31-show-pass){font-size:11px;color:#37664F;font-weight:800;margin-top:5px}
+.fx31-security input[type="password"],.fx31-security input[type="text"]{width:100%;min-width:0;min-height:44px;padding:10px 13px;border:1px solid #D8E1D4;border-radius:11px;background:#fffefa;color:#194D3E;outline:0;box-sizing:border-box;font:inherit}
+.fx31-security input:focus-visible,.fx31-show-pass input:focus-visible,.fx31-change-button:focus-visible{outline:3px solid #C9AC79!important;outline-offset:2px}
+.fx31-show-pass{display:flex;align-items:center;gap:9px;min-height:33px;cursor:pointer;font-size:11px;color:#426E58;font-weight:700}
+.fx31-show-pass input{width:18px;height:18px;accent-color:#13745D}
+.fx31-strength{display:grid;gap:6px;padding:3px 0 5px}
+.fx31-strength>span{color:#71836E;font-size:10px;font-weight:700}
+.fx31-strength-track{height:5px;background:#E5E5D8;border-radius:99px;overflow:hidden}
+.fx31-strength-track>span{display:block;height:100%;width:0;background:#B77D60;border-radius:99px;transition:width .17s ease,background .17s ease}
+.fx31-strength-track>span[data-level="2"]{background:#C3A36F}
+.fx31-strength-track>span[data-level="3"],.fx31-strength-track>span[data-level="4"]{background:#228363}
+.fx31-change-button{min-height:46px!important;border-radius:11px!important}
+.fx31-password-feedback{min-height:21px;font-size:11px;color:#176B51;line-height:1.5;margin:0}
+.fx31-password-feedback.fx31-error{color:#AF3D42}
+.fx31-security-note{font-size:10px;color:#86765C;line-height:1.6;margin:1px 0 0}
+body[data-fx-theme="dark"] .fx31-security{background:#233B31;border-color:#4C6851}
+body[data-fx-theme="dark"] .fx31-security-top strong{color:#F2F3E6}
+body[data-fx-theme="dark"] .fx31-security :is(input[type="password"],input[type="text"]){background:#1B332A;color:#F2F4E8;border-color:#5A745B}
+body[data-fx-theme="dark"] .fx31-security form>label{color:#D0E6D2}
+body[data-fx-theme="dark"] .fx31-strength-track{background:#415344}
+@media(max-width:780px){.fx31-security{padding:14px 12px;border-radius:13px}.fx31-change-button{width:100%}}
+@media(prefers-reduced-motion:reduce){.fx31-strength-track>span{transition:none!important}}
