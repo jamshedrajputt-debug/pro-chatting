@@ -115,3 +115,16 @@ body[data-fx-theme="dark"] .fx8-bottom-nav button{color:#c3d4c9!important}
 body[data-fx-theme="dark"] .fx8-bottom-nav button[aria-current="page"]{color:#f2d5a6!important;background:#325244!important}
 body[data-fx-theme="dark"] .fx23-setting-card label:not(.fx31-show-pass){color:#d2e1d4}
 body[data-fx-theme="dark"] .fx33-pref-head h3{color:#f0f3e9}
+
+/* V34 touch correctness: a collapsed chat widget must NEVER form an invisible
+   click-blocking layer over Settings, order actions, input fields or Android nav. */
+#floatingChatPanel.floating-chat-panel.hidden,
+#floatingChatButton.floating-chat.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#floatingChatPanel.floating-chat-panel:not(.hidden){pointer-events:auto}
+@media(max-width:780px){
+ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ .fx23-settings{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ .fx33-pref-reset{scroll-margin-block:72px 140px;min-height:44px}
+ #floatingChatPanel.floating-chat-panel:not(.hidden){bottom:calc(83px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 160px)}
+ #floatingChatButton.floating-chat:not(.hidden){bottom:calc(86px + env(safe-area-inset-bottom,0px));right:12px}
+}
