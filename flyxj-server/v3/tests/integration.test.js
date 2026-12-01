@@ -59,7 +59,7 @@ test('FLYXJ V3: authenticated PDF orders, approval, shipment, profit, chat, back
   const b=await login('userb','TestingStaffPass!123');
   const testImageBuffer=await require('sharp')({create:{width:36,height:36,channels:3,background:'#994433'}}).png().toBuffer();
   const validPicture='data:image/png;base64,'+testImageBuffer.toString('base64');
-  const baseOrder={title:'Custom leather dress',size:'M',colour:'Black',quantity:1,comments:'Made to size',
+  const baseOrder={title:'Custom leather dress',size:'M',colour:'Black',quantity:1,customer_earning_pkr:40000,comments:'Made to size',
    images:[validPicture,validPicture,validPicture,validPicture],
    measurements:{bust:'36 in',waist:'28 in'},expected_date:'2026-12-30',priority:'high'};
   assert.equal((await api('/api/orders',a,'POST',baseOrder)).status,400,'PDF required');
