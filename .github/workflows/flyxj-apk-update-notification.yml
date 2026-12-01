@@ -1,0 +1,25 @@
+name: FlyXJ APK Update Notification Verification
+on:
+  push:
+    branches: [feature/flyxj-apk-update-notification-v32]
+  pull_request:
+    branches: [flyxj-orders-render-free]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit jsdom@26
+      - name: Check Android update notification syntax
+        run: node --check flyxj-server/v3/assets/android-update.js
+      - name: Verify Android update notification and permissions
+        run: node --test flyxj-server/v3/tests/android-update-notification.test.js
+      - name: Verify orders, finance, login and UI regressions
+        run: node --test flyxj-server/v3/tests/v32-api-smoke.test.js flyxj-server/v3/tests/v32-ultra-workspace.test.js flyxj-server/v3/tests/order-actions.test.js flyxj-server/v3/tests/integration.test.js
