@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="/assets/v28-images-with-text.css?v=flyxj-v28-20261129">
 <link rel="stylesheet" href="/assets/v29-selected-cost-export.css?v=flyxj-v29-20261130">
 <link rel="stylesheet" href="/assets/v30-atelier-luxe.css?v=flyxj-v30-20261130">
+<link rel="stylesheet" href="/assets/v31-interactive-security.css?v=flyxj-v31-20261201">
 <script defer src="/assets/flyxj-money-inputs.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/flyxj-money-dashboard.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/two-way-notifications.js?v=flyxj-v14-open-alert-20261128"></script>
@@ -47,6 +48,8 @@
 <script defer src="/assets/v23-settings.js?v=flyxj-v23-20261128"></script>
 <script defer src="/assets/v25-ultra-pro-max.js?v=flyxj-v25-20261129"></script>
 <script defer src="/assets/v30-atelier-luxe.js?v=flyxj-v30-20261130"></script>
+<script defer src="/assets/v31-interactive-security.js?v=flyxj-v31-20261201"></script>
+<script defer src="/assets/v31-quick-find.js?v=flyxj-v31-20261201"></script>
 </head>
 <body>
 <div class="login-shell" id="loginShell">
@@ -85,7 +88,7 @@
   <div class="main-wrap">
     <header class="topbar"><button type="button" class="icon-button menu-button" id="menuToggle" aria-label="Open menu">☰</button>
       <div class="topbar-breadcrumb">ATELIER <span>/</span> <strong id="breadcrumb">Overview</strong></div>
-      <div class="topbar-actions"><button class="btn btn-ghost btn-refresh" type="button" id="refreshButton"><span aria-hidden="true">↻</span> Sync</button><button class="icon-button notification-button" id="notificationButton" type="button" title="Latest updates">♧ <span id="notificationCount" class="notification-count hidden">0</span></button><span class="top-divider"></span><span class="user-avatar" id="userAvatar">FX</span><span class="user-details"><b id="userName">User</b><small id="userRole">Customer</small></span></div></header>
+      <div class="topbar-actions"><button type="button" class="fx31-quick-trigger" id="fx31QuickFind" title="Find an order" aria-label="Find order by reference, title or tracking">⌕ <span>Find order</span></button><button class="btn btn-ghost btn-refresh" type="button" id="refreshButton"><span aria-hidden="true">↻</span> Sync</button><button class="icon-button notification-button" id="notificationButton" type="button" title="Latest updates">♧ <span id="notificationCount" class="notification-count hidden">0</span></button><span class="top-divider"></span><span class="user-avatar" id="userAvatar">FX</span><span class="user-details"><b id="userName">User</b><small id="userRole">Customer</small></span></div></header>
     <main class="page-content">
       <div class="page-intro"><div><div class="eyebrow dark">FLYXJ · PRODUCTION CONTROL CENTRE <span class="fx30-edition">ATELIER LUXE · V30</span></div><h1 id="viewHeading">Overview</h1><p class="muted" id="viewSubtitle">Your orders, progress and updates in one place.</p><div class="fx30-date" id="fx30Today" aria-label="Current date"></div></div>
         <button type="button" class="btn btn-primary" id="addOrderButton"><span class="plus">+</span> New order</button></div>
@@ -136,7 +139,23 @@
             <label for="fx25StartView">Start page</label><select id="fx25StartView"><option value="overview">Overview dashboard</option><option value="orders">Orders workspace</option><option value="tracking">Shipment tracking</option></select>
           </article>
           <article class="fx23-setting-card"><div class="fx23-setting-icon">♧</div><div><h3>Notifications</h3><p>Order, message and tracking updates in one inbox.</p></div><button type="button" class="btn btn-soft" id="fx23Inbox">Open notification inbox</button><button type="button" class="btn btn-soft" id="fx23Alerts">Enable device alerts</button><p class="fx23-settings-note" id="fx23NotificationStatus" aria-live="polite">Device alerts may require permission.</p></article>
-          <article class="fx23-setting-card"><div class="fx23-setting-icon">♙</div><div><h3>Account & security</h3><p>Private account and authenticated session.</p></div><p class="fx23-account-line" id="fx23Account">Signed in</p><button type="button" class="btn btn-soft" id="fx23SignOut">Sign out securely</button></article>
+          <article class="fx23-setting-card"><div class="fx23-setting-icon">♙</div><div><h3>Account & security</h3><p>Private account and authenticated session.</p></div><p class="fx23-account-line" id="fx23Account">Signed in</p><button type="button" class="btn btn-soft" id="fx23SignOut">Sign out securely</button>
+            <div class="fx31-security staff-only hidden" id="fx31Security">
+              <div class="fx31-security-top"><span aria-hidden="true">◈</span><div><strong>Change your password</strong><small>Secure account protection · User B / staff</small></div></div>
+              <form id="fx31PasswordForm" autocomplete="off">
+                <label for="fx31CurrentPassword">Current password</label>
+                <input id="fx31CurrentPassword" type="password" autocomplete="current-password" minlength="12" maxlength="300" required>
+                <label for="fx31NewPassword">New password</label>
+                <input id="fx31NewPassword" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+                <label for="fx31ConfirmPassword">Confirm new password</label>
+                <input id="fx31ConfirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+                <div class="fx31-strength"><span id="fx31StrengthLabel">Use 12+ characters, letters and numbers.</span><div class="fx31-strength-track"><span id="fx31StrengthFill"></span></div></div>
+                <label class="fx31-show-pass"><input type="checkbox" id="fx31ShowPassword"> Show passwords</label>
+                <button class="btn btn-primary fx31-change-button" type="submit" id="fx31ChangePassword">Update password securely</button>
+                <p class="fx31-password-feedback" id="fx31PasswordFeedback" role="status" aria-live="polite"></p>
+                <p class="fx31-security-note">After changing, all existing account sessions expire and you will sign in again.</p>
+              </form>
+            </div></article>
           <article class="fx23-setting-card"><div class="fx23-setting-icon">▤</div><div><h3>Production tools</h3><p>Order sharing stays inside the orders workspace. Staff-only backup and account controls remain protected.</p></div><button type="button" class="btn btn-soft" id="fx23Orders">Go to orders</button><button type="button" class="btn btn-soft staff-only hidden" id="fx23Backup">Staff & Backup</button></article>
         </div>
         <p class="fx23-settings-footer">Display preferences are stored on this device only. Order and financial information remains on your FlyXJ server.</p>

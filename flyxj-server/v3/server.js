@@ -52,6 +52,25 @@ if(users.some(u=>u.password.length<12)||users[0].name.toLowerCase()===users[1].n
   console.error('Set separate secure FLYXJ_CUSTOMER_PASSWORD and FLYXJ_STAFF_PASSWORD (12+ characters).');
   process.exit(1);
 }
+// V31: Primary User B password overrides live in the *existing* private
+// staff_accounts namespace. No new storage table or plaintext credentials.
+// Reserved metadata is never an actual login or staff member.
+const PRIMARY_PASSWORD_KIND='flyxj_primary_password_v31';
+const primaryOverride=()=>additionalStaff.find(u=>u?.kind===PRIMARY_PASSWORD_KIND&&u.username===users[1].name);
+const accountRevision=u=>Number.isSafeInteger(u?.password_rev)&&u.password_rev>=0?u.password_rev:0;
+const accountBySession=(name,role)=>users.find(u=>u.name===name&&u.role===role)||
+ additionalStaff.find(u=>u.name===name&&u.role===role&&u.active!==false);
+const effectiveRevision=u=>u===users[1]?accountRevision(primaryOverride()):accountRevision(u);
+const verifyPasswordHash=(password,salt,hash)=>{
+ try{
+  if(typeof password!=='string'||typeof salt!=='string'||!/^[a-f0-9]{32}$/.test(salt)||!(/^[a-f0-9]{64}$/.test(hash)))return false;
+  const submitted=crypto.scryptSync(password,salt,32),saved=Buffer.from(hash,'hex');
+  return saved.length===submitted.length&&crypto.timingSafeEqual(submitted,saved);
+ }catch{return false}
+};
+const passwordAllowed=v=>typeof v==='string'&&v.length>=12&&v.length<=200&&
+ v.trim()===v&&/[a-z]/i.test(v)&&/[0-9]/.test(v)&&!/[^\x20-\x7e]/.test(v);
+
 const sessions=new Map(); // Transitional V9 sessions until the next service restart.
 const revokedSessions=new Map();
 // V10 login cookies are authenticated by a secret derived from configured
@@ -59,7 +78,7 @@ const revokedSessions=new Map();
 // not erase valid logins. The key rotates whenever either main password changes.
 const sessionKey=crypto.scryptSync(users.map(u=>u.password).join('\0'),'flyxj-v10-session-cookie-key',32);
 function signSession(session){
- const body=Buffer.from(JSON.stringify({...session,version:10})).toString('base64url');
+ const body=Buffer.from(JSON.stringify({...session,version:10,password_rev:session.password_rev??0})).toString('base64url');
  const mac=crypto.createHmac('sha256',sessionKey).update(body).digest('base64url');
  return body+'.'+mac;
 }
@@ -75,9 +94,12 @@ function verifySession(token){
     !Number.isSafeInteger(value.expires)||value.expires<Date.now()||
     typeof value.nonce!=='string'||! /^[a-f0-9]{32}$/.test(value.nonce))return null;
  if(revokedSessions.has(token))return null;
- const user=users.find(u=>u.name===value.username&&u.role===value.role)||
-   additionalStaff.find(u=>u.name===value.username&&u.role===value.role&&u.active!==false);
- return user?{username:value.username,role:value.role,csrf:value.csrf,expires:value.expires}:null;
+ const user=accountBySession(value.username,value.role);
+ // Version zero authenticates old sessions until the account first rotates
+ // its password. Rotation persists through cold Render restarts.
+ if(!user||!Number.isSafeInteger(value.password_rev??0)||value.password_rev!==undefined&&value.password_rev<0||
+    (value.password_rev??0)!==effectiveRevision(user))return null;
+ return {username:value.username,role:value.role,csrf:value.csrf,expires:value.expires};
 }
 
 const loginTries=new Map();
@@ -271,22 +293,69 @@ app.post('/api/login',(req,res)=>{
   if(Date.now()-recent.since>900000){recent.count=0;recent.since=Date.now();}
   if(recent.count>=20)return err(res,429,'Too many attempts. Try again later.');
   const found=users.find(u=>u.name.toLowerCase()===username.toLowerCase());
-  const extra=additionalStaff.find(u=>u.name.toLowerCase()===username.toLowerCase()&&u.active!==false);
+  const extra=additionalStaff.find(u=>u.kind!==PRIMARY_PASSWORD_KIND&&typeof u.name==='string'&&u.name.toLowerCase()===username.toLowerCase()&&u.active!==false);
   const account=found||extra;
-  const salt=extra?extra.salt:'flyxj-login-check';
-  const a=crypto.scryptSync(password,salt,32);
-  const b=extra?Buffer.from(extra.hash,'hex'):crypto.scryptSync(found?found.password:'unknown-invalid-password',salt,32);
-  if(!account||!crypto.timingSafeEqual(a,b)){
+  const primary=found===users[1]?primaryOverride():null;
+  const correct=primary?verifyPasswordHash(password,primary.salt,primary.hash):
+    extra?verifyPasswordHash(password,extra.salt,extra.hash):
+    crypto.timingSafeEqual(crypto.scryptSync(password,'flyxj-login-check',32),
+      crypto.scryptSync(found?found.password:'unknown-invalid-password','flyxj-login-check',32));
+  if(!account||!correct){
     recent.count++;loginTries.set(key,recent);
     return err(res,401,'Incorrect username or password');
   }
   loginTries.delete(key);
-  const session={username:account.name,role:account.role,csrf:crypto.randomBytes(24).toString('hex'),expires:Date.now()+30*86400000,nonce:crypto.randomBytes(16).toString('hex')};
+  const session={username:account.name,role:account.role,csrf:crypto.randomBytes(24).toString('hex'),expires:Date.now()+30*86400000,nonce:crypto.randomBytes(16).toString('hex'),password_rev:effectiveRevision(account)};
   const token=signSession(session);
   res.set('Set-Cookie','flyxj_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000');
   res.json({username:session.username,role:session.role,csrf:session.csrf});
 });
 app.get('/api/me',auth,(req,res)=>res.json({username:req.user.username,role:req.user.role,csrf:req.user.csrf}));
+
+// V31: Authenticated staff may rotate *their own* password. Primary User B
+// overrides remain in existing private Supabase staff_accounts state.
+// The old password is always required, and no change exposes User A media.
+app.post('/api/account/change-password',auth,csrf,async(req,res)=>{
+ if(req.user.role!=='staff')return err(res,403,'Only production staff can change passwords here');
+ const oldPassword=req.body?.current_password,newPassword=req.body?.new_password;
+ if(typeof oldPassword!=='string'||oldPassword.length>300||!passwordAllowed(newPassword))
+  return err(res,400,'Use a new password of 12–200 ASCII characters with letters and numbers');
+ if(oldPassword===newPassword)return err(res,400,'New password must be different');
+ const account=accountBySession(req.user.username,req.user.role);
+ if(!account)return err(res,401,'Account no longer active');
+ const primary=account===users[1],entry=primary?primaryOverride():account;
+ const correct=entry?.hash?verifyPasswordHash(oldPassword,entry.salt,entry.hash):
+   primary&&crypto.timingSafeEqual(crypto.scryptSync(oldPassword,'flyxj-login-check',32),
+     crypto.scryptSync(account.password,'flyxj-login-check',32));
+ if(!correct)return err(res,403,'Current password is incorrect');
+ const salt=crypto.randomBytes(16).toString('hex'),
+   hash=crypto.scryptSync(newPassword,salt,32).toString('hex');
+ const nextRev=effectiveRevision(account)+1;
+ const before=additionalStaff;
+ const next=additionalStaff.map(u=>({...u}));
+ if(primary){
+  const index=next.findIndex(u=>u.kind===PRIMARY_PASSWORD_KIND&&u.username===account.name);
+  const patch={kind:PRIMARY_PASSWORD_KIND,username:account.name,salt,hash,password_rev:nextRev,changed_at:now()};
+  if(index===-1)next.push(patch);else next[index]=patch;
+ }else{
+  const record=next.find(u=>u.name===account.name&&u.role==='staff'&&u.kind!==PRIMARY_PASSWORD_KIND);
+  if(!record)return err(res,401,'Staff account unavailable');
+  Object.assign(record,{salt,hash,password_rev:nextRev,changed_at:now()});
+ }
+ try{
+  await saveAtomic(STAFF_FILE,next);
+  additionalStaff=next;
+ }catch(e){
+  additionalStaff=before;
+  console.error('Password update storage failure',e.message);
+  return err(res,503,'Cannot save password securely; try again');
+ }
+ // The changed password version invalidates all previous signed cookies,
+ // including after an instance restart. New login is deliberately required.
+ res.set('Set-Cookie','flyxj_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+ res.set('Cache-Control','no-store');
+ return res.json({ok:true,relogin:true,message:'Password updated. Sign in using the new password.'});
+});
 app.post('/api/logout',auth,csrf,(req,res)=>{
   sessions.delete(req.token);
   // Explicit logout invalidates this token immediately on this running server;
@@ -657,7 +726,7 @@ app.patch('/api/orders/:id/assign',auth,csrf,async(req,res)=>{
  const existing=loadOrder(req,res);if(!existing)return;
  if(req.body?.updated_at!==existing.updated_at)return err(res,409,'Order changed. Refresh and try again.');
  const assigned=text(req.body?.assigned_to,30);
- const allowed=[users[1].name,...additionalStaff.filter(u=>u.active!==false).map(u=>u.name)];
+ const allowed=[users[1].name,...additionalStaff.filter(u=>u.kind!==PRIMARY_PASSWORD_KIND&&u.active!==false).map(u=>u.name)];
  if(assigned&&!allowed.includes(assigned))return err(res,400,'Select an active staff account');
  const previous=existing;
  const next={...existing,assigned_to:assigned};
@@ -1239,14 +1308,14 @@ app.post('/api/chat/read',auth,csrf,async(req,res)=>{
 });
 app.get('/api/staff',auth,(req,res)=>{
  if(req.user.role!=='staff')return err(res,403,'Staff only');
- res.json({can_manage:isOwner(req.user),staff:[{name:users[1].name,active:true},...additionalStaff.map(u=>({name:u.name,active:u.active!==false}))]});
+ res.json({can_manage:isOwner(req.user),staff:[{name:users[1].name,active:true},...additionalStaff.filter(u=>u.kind!==PRIMARY_PASSWORD_KIND).map(u=>({name:u.name,active:u.active!==false}))]});
 });
 app.post('/api/staff',auth,csrf,async(req,res)=>{
  if(!isOwner(req.user))return err(res,403,'Owner account required');
  const username=text(req.body?.username,30),password=req.body?.password;
  if(!/^[a-zA-Z0-9_-]{3,30}$/.test(username)||typeof password!=='string'||password.length<12||password.length>200)return err(res,400,'Use a 3-30 character username and 12+ character password');
- if([...users,...additionalStaff].some(u=>u.name.toLowerCase()===username.toLowerCase()))return err(res,409,'Username already exists');
- if(additionalStaff.length>=15)return err(res,400,'Staff account limit reached');
+ if([...users,...additionalStaff.filter(u=>u.kind!==PRIMARY_PASSWORD_KIND)].some(u=>typeof u.name==='string'&&u.name.toLowerCase()===username.toLowerCase()))return err(res,409,'Username already exists');
+ if(additionalStaff.filter(u=>u.kind!==PRIMARY_PASSWORD_KIND).length>=15)return err(res,400,'Staff account limit reached');
  const salt=crypto.randomBytes(16).toString('hex'),hash=crypto.scryptSync(password,salt,32).toString('hex');
  additionalStaff.push({name:username,salt,hash,active:true,created_at:now(),created_by:req.user.username,role:'staff'});
  try{await saveAtomic(STAFF_FILE,additionalStaff);res.status(201).json({username})}catch{err(res,500,'Could not create staff')}
@@ -1303,7 +1372,7 @@ app.post('/api/restore',auth,csrf,async(req,res)=>{
  if(req.get('x-confirm-restore')!=='REPLACE_ALL_DATA')return err(res,400,'Restore requires explicit confirmation');
  const b=req.body;
  if(b?.format!=='flyxj-backup-v3'||!Array.isArray(b.orders)||!Array.isArray(b.directChat)||!Array.isArray(b.additionalStaff)||
- b.orders.length>1500||b.directChat.length>3000||b.additionalStaff.length>15)
+ b.orders.length>1500||b.directChat.length>3000||b.additionalStaff.length>16)
   return err(res,400,'Invalid backup');
  for(const key of ['photos','pdfs','chat_photos']){
   if(!Array.isArray(b[key])||b[key].length>12000)return err(res,400,'Invalid backup attachments');
