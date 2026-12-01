@@ -61,10 +61,11 @@ test('Android ultra / Infinix device-scale browser layout, navigation, colors, s
    await t.test(d.name,async()=>{
     const context=await browser.newContext({viewport:{width:d.width,height:d.height},deviceScaleFactor:d.dpr,isMobile:d.width<800,hasTouch:d.width<800});
     const page=await context.newPage();
+    await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:')?route.continue():route.abort());
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
     try{
-     await page.goto(url,{waitUntil:'load',timeout:30000});
+     await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
      await page.locator('#fx33Accent').waitFor({state:'attached'});
      await page.locator('#settingsPanel').scrollIntoViewIfNeeded();
      const result=await page.evaluate(()=>{
@@ -98,7 +99,7 @@ test('Android ultra / Infinix device-scale browser layout, navigation, colors, s
      assert.equal(await page.locator('body').getAttribute('data-fx33-radius'),'soft');
      await page.locator('#fx33Motion').selectOption('reduced');
      assert.equal(await page.locator('body').getAttribute('data-fx33-motion'),'reduced');
-     await page.reload({waitUntil:'load'});
+     await page.reload({waitUntil:'domcontentloaded'});
      assert.equal(await page.locator('#fx33Accent').inputValue(),'sapphire','Theme persists across reload');
      await page.locator('#fx33Reset').click();
      assert.equal(await page.locator('#fx33Accent').inputValue(),'forest','Reset works');
