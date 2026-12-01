@@ -23,7 +23,7 @@ const devices=[
 ];
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const fixture=html
- .replace(/<script\\b[^>]*\\bsrc="[^"]+"[^>]*><\\/script>/gi,'')
+ .replace(/<script\b[^>]*\bsrc="[^"]+"[^>]*><\/script>/gi,'')
  .replace('</body>',`<script>
   window.state={me:{username:'mobile-qa',role:'staff'},view:'settings'};
   document.getElementById('dashboardShell').classList.remove('hidden');
