@@ -27,3 +27,52 @@ body[data-fx-theme="dark"] .fx31-security form>label{color:#D0E6D2}
 body[data-fx-theme="dark"] .fx31-strength-track{background:#415344}
 @media(max-width:780px){.fx31-security{padding:14px 12px;border-radius:13px}.fx31-change-button{width:100%}}
 @media(prefers-reduced-motion:reduce){.fx31-strength-track>span{transition:none!important}}
+
+/* V31 interactive global Quick Find, visually matched to Atelier Luxe. */
+.fx31-quick-trigger{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 12px;
+ min-height:40px;border-radius:11px;border:1px solid #D6E4D7;background:#F3F7F0;color:#185C46;
+ font:770 12px system-ui;cursor:pointer;box-shadow:none}
+.fx31-quick-trigger:hover{border-color:#C6AA7A;background:#F8F3E6}
+.fx31-quick-trigger:first-letter{font-size:18px}
+.fx31-find-overlay{position:fixed;inset:0;z-index:1600;display:flex;align-items:flex-start;justify-content:center;
+ padding:clamp(16px,9vh,90px) 12px 16px;background:#061D16BD;backdrop-filter:blur(7px);box-sizing:border-box}
+.fx31-find-panel{width:min(660px,100%);max-height:82dvh;overflow:hidden;display:flex;flex-direction:column;
+ border-radius:18px;background:#FFFEFA;border:1px solid #D3BD91;box-shadow:0 25px 76px #041D1573}
+.fx31-find-header{background:linear-gradient(115deg,#0A4135,#126E55);border-bottom:2px solid #D2B482;
+ color:#fff;display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 21px}
+.fx31-find-header small{color:#E3C993;letter-spacing:.14em;font-size:9px;font-weight:820}
+.fx31-find-header h2{margin:6px 0 0;color:#fff;font-size:23px;letter-spacing:-.04em}
+.fx31-find-close{background:#FFFFFF19;color:#fff;border:1px solid #DDC79766;border-radius:10px;width:40px;height:40px;font-size:23px;cursor:pointer}
+.fx31-find-body{padding:17px 19px 10px;display:flex;flex-direction:column;gap:11px;min-height:0}
+.fx31-find-field{border:1px solid #D2E1D5;border-radius:12px;background:#F6F9F4;display:flex;align-items:center;
+ gap:9px;padding:0 13px;min-height:49px;color:#22644D}
+.fx31-find-field>span{font-size:24px}
+.fx31-find-input{border:0!important;outline:0!important;background:transparent!important;color:#174F3E!important;
+ font-size:14px;width:100%;min-width:0;min-height:47px}
+.fx31-find-results{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:6px;padding-bottom:10px;min-height:70px}
+.fx31-find-result{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 20px;align-items:center;gap:12px;text-align:left;
+ padding:12px 13px;border-radius:11px;border:1px solid #E2E9DF;background:#FFFEFA;cursor:pointer}
+.fx31-find-result:hover,.fx31-find-result:focus-visible{background:#F1F8EE;border-color:#C8DECB}
+.fx31-find-result-copy,.fx31-find-result-extra{display:grid;gap:4px;min-width:0}
+.fx31-find-result-copy strong{font-size:12px;color:#174A3B;overflow-wrap:anywhere}
+.fx31-find-result-copy small{font-size:10px;color:#839382}
+.fx31-find-result-extra{font-size:10px;font-weight:730;color:#2E6C53;max-width:180px;overflow-wrap:anywhere}
+.fx31-find-result-extra small{font-size:10px;color:#849A89;font-weight:590}
+.fx31-find-arrow{color:#AD8A57;font-size:17px}
+.fx31-find-empty{padding:29px 12px;text-align:center;color:#668675;font-size:12px}
+.fx31-find-footer{padding:11px 18px;border-top:1px solid #E8ECDD;color:#728C77;font-size:10px;background:#F8FAF5}
+.fx31-find-overlay :is(button,input):focus-visible{outline:3px solid #C9AD7E;outline-offset:2px}
+body[data-fx-theme="dark"] .fx31-find-panel{background:#1E362C;border-color:#4F694D}
+body[data-fx-theme="dark"] .fx31-find-field{background:#274438;border-color:#4B6650}
+body[data-fx-theme="dark"] .fx31-find-input{color:#F0F3E7!important}
+body[data-fx-theme="dark"] .fx31-find-result{background:#294538;border-color:#4F664F}
+body[data-fx-theme="dark"] .fx31-find-result-copy strong{color:#EFF2E7}
+body[data-fx-theme="dark"] .fx31-find-footer{background:#1D342A;border-color:#48634B;color:#C0CDBA}
+@media(max-width:700px){.fx31-quick-trigger{padding:8px 11px;min-height:39px}
+ .fx31-quick-trigger span{display:none}
+ .fx31-find-overlay{align-items:flex-end;padding:0}
+ .fx31-find-panel{max-height:91dvh;border-radius:19px 19px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .fx31-find-header{padding:16px}.fx31-find-body{padding:12px}
+ .fx31-find-result{grid-template-columns:minmax(0,1fr) minmax(80px,.5fr) 15px;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.fx31-find-overlay,.fx31-find-panel{transition:none!important}}
