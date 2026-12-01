@@ -1,0 +1,31 @@
+name: Verify FlyXJ V34 live Render assets after deployment
+on:
+  push:
+    branches: [qa/flyxj-v34-postdeploy-live]
+  workflow_dispatch:
+jobs:
+  verify-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Fetch actual live production HTML, CSS, and JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://flyxj-order-manager-free.onrender.com"
+          curl -fsSL --retry 3 --retry-delay 4 --max-time 60 "$base/" -o /tmp/flyxj-live-page.html
+          curl -fsSL --retry 3 --retry-delay 4 --max-time 60 "$base/assets/v33-signature-studio.css?v=postdeploy-v34" -o /tmp/flyxj-live-v34.css
+          curl -fsSL --retry 3 --retry-delay 4 --max-time 60 "$base/assets/v33-signature-studio.js?v=postdeploy-v34" -o /tmp/flyxj-live-v34.js
+          curl -fsSL --retry 3 --retry-delay 4 --max-time 60 "$base/assets/v8-experience.js?v=postdeploy-v34" -o /tmp/flyxj-live-v8.js
+          test "$(wc -c </tmp/flyxj-live-page.html)" -gt 20000
+          grep -q 'v33-signature-studio.css' /tmp/flyxj-live-page.html
+          grep -q 'V34 touch correctness' /tmp/flyxj-live-v34.css
+          grep -q 'floatingChatPanel.floating-chat-panel.hidden' /tmp/flyxj-live-v34.css
+          grep -q 'fx34-unified-nav' /tmp/flyxj-live-v34.js
+          grep -q 'unifyBottomNav' /tmp/flyxj-live-v34.js
+          grep -q 'fx8-bottom-nav' /tmp/flyxj-live-v8.js
+          if grep -q "fx33MobileTabs" /tmp/flyxj-live-v34.js; then
+            echo "ERROR duplicate bottom bar still present in production script"
+            exit 1
+          fi
+          echo "VERIFIED: V34 live assets, single mobile nav and hidden chat touch fix"
