@@ -58,20 +58,15 @@ test('bad or malformed preference values are ignored, never executed',()=>{
   assert.equal(dom.window.document.body.dataset.fx33Radius,'balanced');
  }finally{dom.window.close()}
 });
-test('mobile tabs stay hidden for guests and route through existing navigation only',()=>{
+test('V33 does not create a duplicate bottom nav over original V8 mobile navigation',()=>{
  const dom=makeDom();try{
   const d=dom.window.document;
-  const tabs=d.getElementById('fx33MobileTabs');
-  assert.ok(tabs);assert.equal(tabs.style.display,'none');
-  dom.window.state.me={username:'customer',role:'customer'};
-  d.getElementById('dashboardShell').classList.remove('hidden');
-  const nav=d.querySelector('[data-nav="orders"]');let clicks=0;
-  nav.addEventListener('click',()=>{clicks++});
-  const tab=d.querySelector('[data-fx33-go="orders"]');
-  tab.click();
-  assert.equal(clicks,1);
-  assert.equal(tabs.style.display,'');
-  assert.equal(d.querySelector('[data-fx33-go="team"]'),null);
+  assert.equal(d.getElementById('fx33MobileTabs'),null,'single mobile navigation only');
+  const legacy=d.createElement('nav');legacy.id='fx8Nav';legacy.className='fx8-bottom-nav';
+  legacy.innerHTML='<button data-tab="home">Home</button><button data-tab="orders">Orders</button>';
+  d.body.append(legacy);
+  assert.equal(d.querySelectorAll('.fx8-bottom-nav').length,1);
+  assert.doesNotMatch(script,/getUserMedia|MediaRecorder|sendBeacon/);
  }finally{dom.window.close()}
 });
 test('luxury CSS retains delivery colors, basic accessibility and no restricted APIs',()=>{
