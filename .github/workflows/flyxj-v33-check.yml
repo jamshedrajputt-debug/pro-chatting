@@ -1,0 +1,29 @@
+name: FlyXJ V33 Signature Studio Regression
+on:
+  push:
+    branches: [feature/flyxj-v33-signature-studio]
+  pull_request:
+    branches: [flyxj-orders-render-free]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit jsdom@26
+      - name: Check original API and V33 JavaScript syntax
+        run: |
+          node --check flyxj-server/v3/server.js
+          node --check flyxj-server/v3/assets/v33-signature-studio.js
+      - name: Test V33 visual preferences, role-safe navigation and Android WebView layout
+        run: node --test flyxj-server/v3/tests/v33-signature-studio.test.js
+      - name: Existing V32 UI and security checks
+        run: node --test flyxj-server/v3/tests/v32-ultra-workspace.test.js flyxj-server/v3/tests/v32-api-smoke.test.js
+      - name: Full orders, finance, PDF, sharing, chat and account regression
+        run: node --test flyxj-server/v3/tests/order-actions.test.js flyxj-server/v3/tests/integration.test.js
