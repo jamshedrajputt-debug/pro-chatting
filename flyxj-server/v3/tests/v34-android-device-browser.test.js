@@ -87,6 +87,7 @@ test('Android ultra / Infinix device-scale browser layout, navigation, colors, s
      });
      assert.equal(errors.length,0,'JavaScript errors: '+errors.join('; '));
      assert.equal(result.navCount,1,'Mobile nav must not be duplicated');
+     assert.equal(await page.locator('#floatingChatPanel').evaluate(el=>getComputedStyle(el).display),'none','Collapsed chat must not intercept touches');
      assert.ok(result.cards>=5,'Original settings + Signature Studio must all exist');
      assert.ok(result.settingsLeft>=-2&&result.settingsRight<=d.width+2,'Settings must remain inside viewport');
      if(d.width<=780)assert.equal(result.navDisplay,'flex','one accessible mobile bottom nav');
@@ -101,7 +102,8 @@ test('Android ultra / Infinix device-scale browser layout, navigation, colors, s
      assert.equal(await page.locator('body').getAttribute('data-fx33-motion'),'reduced');
      await page.reload({waitUntil:'domcontentloaded'});
      assert.equal(await page.locator('#fx33Accent').inputValue(),'sapphire','Theme persists across reload');
-     await page.locator('#fx33Reset').click();
+     await page.locator('#fx33Reset').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+     await page.locator('#fx33Reset').click({timeout:8000});
      assert.equal(await page.locator('#fx33Accent').inputValue(),'forest','Reset works');
      if(['samsung-ultra-412','infinix-360','android-small-320','desktop-1440'].includes(d.name)){
       await page.locator('#settingsPanel').scrollIntoViewIfNeeded();
