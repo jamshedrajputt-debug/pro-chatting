@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new ShareBridge(this, webView), "FlyxjShare");
         webView.addJavascriptInterface(new AlertBridge(this, webView), "FlyxjAlerts");
         // Explicit version marker lets the hosted dashboard avoid repeating old update prompts.
-        settings.setUserAgentString(settings.getUserAgentString()+" FlyXJAndroid/20");
+        settings.setUserAgentString(settings.getUserAgentString()+" FlyXJAndroid/21");
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -121,6 +121,7 @@ public class MainActivity extends Activity {
         if(savedInstanceState!=null) webView.restoreState(savedInstanceState);
         else openFromNotification(getIntent());
         updateManager = new UpdateManager(this);
+        ApkUpdatePollJob.schedule(this);
         updateManager.check();
     }
 
@@ -133,6 +134,8 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent);setIntent(intent);
         if(webView!=null)openFromNotification(intent);
+        if(updateManager!=null && intent!=null && intent.getBooleanExtra("FLYXJ_OPEN_APK_UPDATE",false))
+            updateManager.checkFromNotification();
     }
 
     private void download(String url,String agent,String disposition,String mime){
