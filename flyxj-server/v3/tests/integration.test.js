@@ -47,7 +47,7 @@ test('FLYXJ V3: authenticated PDF orders, approval, shipment, profit, chat, back
   }
   assert.ok(ready,'server started: '+logs);
   const health=await (await api('/api/health')).json();
-  assert.equal(health.version,'4.1');
+  assert.match(health.version,/^10\./,'current production health contract');
   assert.equal((await api('/api/orders')).status,401,'require login');
   const page=await api('/chat');
   assert.equal(page.status,200,'Mobile chat route is accessible');
@@ -59,7 +59,7 @@ test('FLYXJ V3: authenticated PDF orders, approval, shipment, profit, chat, back
   const b=await login('userb','TestingStaffPass!123');
   const testImageBuffer=await require('sharp')({create:{width:36,height:36,channels:3,background:'#994433'}}).png().toBuffer();
   const validPicture='data:image/png;base64,'+testImageBuffer.toString('base64');
-  const baseOrder={title:'Custom leather dress',size:'M',colour:'Black',quantity:1,comments:'Made to size',
+  const baseOrder={title:'Custom leather dress',size:'M',colour:'Black',quantity:1,customer_earning_pkr:40000,comments:'Made to size',
    images:[validPicture,validPicture,validPicture,validPicture],
    measurements:{bust:'36 in',waist:'28 in'},expected_date:'2026-12-30',priority:'high'};
   assert.equal((await api('/api/orders',a,'POST',baseOrder)).status,400,'PDF required');
@@ -182,10 +182,11 @@ test('FLYXJ V3: authenticated PDF orders, approval, shipment, profit, chat, back
   const customerOrder=(await (await api('/api/orders/'+order.id,a)).json()).order;
   assert.equal(customerOrder.shipping.tracking_id,'AB12345678');
   assert.equal(customerOrder.shipping.courier,'DHL');
-  assert.equal(customerOrder.finance.sale_pkr,40000);
+  assert.equal(customerOrder.finance.sale_pkr,null,'legacy selling price must not be treated as net revenue');
   const report=(await (await api('/api/finance',a)).json());
   assert.equal(report.count,1);
-  assert.equal(report.totals.sale_pkr,40000);
+  assert.equal(report.totals.sale_pkr,0,'selling price is excluded from current profit model');
+  assert.equal(report.totals.income_pkr,40000,'User A net earning is revenue');
   assert.equal(report.totals.making_pkr,22000);
   assert.equal(report.totals.shipping_pkr,3000);
   assert.equal(report.totals.cost_pkr,25000);
@@ -193,8 +194,9 @@ test('FLYXJ V3: authenticated PDF orders, approval, shipment, profit, chat, back
   assert.equal(report.rows[0].profit_usd,50);
   assert.ok(report.weekly.length===10&&report.monthly.length===12);
   assert.equal((await api('/api/finance.csv',a)).status,200);
-  const summary=await api('/api/orders/'+order.id+'/summary.pdf',a);
-  assert.equal(summary.status,200,'summary pdf');
+  assert.equal((await api('/api/orders/'+order.id+'/summary.pdf',a)).status,403,'User A cannot access private cost summary');
+  const summary=await api('/api/orders/'+order.id+'/summary.pdf',b);
+  assert.equal(summary.status,200,'User B may download cost summary PDF');
   assert.match((await summary.text()).slice(0,10),/^%PDF/);
   const c1=await api('/api/chat',a,'POST',{message:'Is the parcel on its way?'});
   assert.equal(c1.status,201);

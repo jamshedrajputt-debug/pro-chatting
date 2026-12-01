@@ -1,0 +1,35 @@
+name: FlyXJ V32 Ultra Regression
+on:
+  push:
+    branches: [feature/flyxj-v32-ultra-workspace]
+    paths:
+      - 'flyxj-server/v3/**'
+      - '.github/workflows/flyxj-v32-check.yml'
+  pull_request:
+    branches: [flyxj-orders-render-free]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install runtime dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Syntax-check FlyXJ V32 assets and production server
+        run: |
+          node --check flyxj-server/v3/assets/v32-ultra-workspace.js
+          node --check flyxj-server/v3/assets/app.js
+          node --check flyxj-server/v3/server.js
+      - name: Install browser test runtime
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit jsdom@26
+      - name: Test V32 workspace and safety contracts
+        run: node --test flyxj-server/v3/tests/v32-ultra-workspace.test.js
+      - name: Verify current production API authentication and permissions
+        run: node --test flyxj-server/v3/tests/v32-api-smoke.test.js
+      - name: Run full existing orders, finance, chat and media regression
+        run: node --test flyxj-server/v3/tests/order-actions.test.js flyxj-server/v3/tests/integration.test.js
