@@ -31,5 +31,5 @@ jobs:
         run: node --test flyxj-server/v3/tests/v32-ultra-workspace.test.js
       - name: Verify current production API authentication and permissions
         run: node --test flyxj-server/v3/tests/v32-api-smoke.test.js
-      # Note: pre-V10 legacy integration tests assert health.version=4.1 and
-      # outdated WhatsApp alerts. They need separate migration to V10 contracts.
+      - name: Run full existing orders, finance, chat and media regression
+        run: node --test flyxj-server/v3/tests/order-actions.test.js flyxj-server/v3/tests/integration.test.js
