@@ -293,7 +293,7 @@ app.post('/api/login',(req,res)=>{
   if(Date.now()-recent.since>900000){recent.count=0;recent.since=Date.now();}
   if(recent.count>=20)return err(res,429,'Too many attempts. Try again later.');
   const found=users.find(u=>u.name.toLowerCase()===username.toLowerCase());
-  const extra=additionalStaff.find(u=>u.name.toLowerCase()===username.toLowerCase()&&u.active!==false);
+  const extra=additionalStaff.find(u=>u.kind!==PRIMARY_PASSWORD_KIND&&typeof u.name==='string'&&u.name.toLowerCase()===username.toLowerCase()&&u.active!==false);
   const account=found||extra;
   const primary=found===users[1]?primaryOverride():null;
   const correct=primary?verifyPasswordHash(password,primary.salt,primary.hash):
@@ -726,7 +726,7 @@ app.patch('/api/orders/:id/assign',auth,csrf,async(req,res)=>{
  const existing=loadOrder(req,res);if(!existing)return;
  if(req.body?.updated_at!==existing.updated_at)return err(res,409,'Order changed. Refresh and try again.');
  const assigned=text(req.body?.assigned_to,30);
- const allowed=[users[1].name,...additionalStaff.filter(u=>u.active!==false).map(u=>u.name)];
+ const allowed=[users[1].name,...additionalStaff.filter(u=>u.kind!==PRIMARY_PASSWORD_KIND&&u.active!==false).map(u=>u.name)];
  if(assigned&&!allowed.includes(assigned))return err(res,400,'Select an active staff account');
  const previous=existing;
  const next={...existing,assigned_to:assigned};
@@ -1314,7 +1314,7 @@ app.post('/api/staff',auth,csrf,async(req,res)=>{
  if(!isOwner(req.user))return err(res,403,'Owner account required');
  const username=text(req.body?.username,30),password=req.body?.password;
  if(!/^[a-zA-Z0-9_-]{3,30}$/.test(username)||typeof password!=='string'||password.length<12||password.length>200)return err(res,400,'Use a 3-30 character username and 12+ character password');
- if([...users,...additionalStaff].some(u=>u.name.toLowerCase()===username.toLowerCase()))return err(res,409,'Username already exists');
+ if([...users,...additionalStaff.filter(u=>u.kind!==PRIMARY_PASSWORD_KIND)].some(u=>typeof u.name==='string'&&u.name.toLowerCase()===username.toLowerCase()))return err(res,409,'Username already exists');
  if(additionalStaff.filter(u=>u.kind!==PRIMARY_PASSWORD_KIND).length>=15)return err(res,400,'Staff account limit reached');
  const salt=crypto.randomBytes(16).toString('hex'),hash=crypto.scryptSync(password,salt,32).toString('hex');
  additionalStaff.push({name:username,salt,hash,active:true,created_at:now(),created_by:req.user.username,role:'staff'});
@@ -1372,7 +1372,7 @@ app.post('/api/restore',auth,csrf,async(req,res)=>{
  if(req.get('x-confirm-restore')!=='REPLACE_ALL_DATA')return err(res,400,'Restore requires explicit confirmation');
  const b=req.body;
  if(b?.format!=='flyxj-backup-v3'||!Array.isArray(b.orders)||!Array.isArray(b.directChat)||!Array.isArray(b.additionalStaff)||
- b.orders.length>1500||b.directChat.length>3000||b.additionalStaff.length>15)
+ b.orders.length>1500||b.directChat.length>3000||b.additionalStaff.length>16)
   return err(res,400,'Invalid backup');
  for(const key of ['photos','pdfs','chat_photos']){
   if(!Array.isArray(b[key])||b[key].length>12000)return err(res,400,'Invalid backup attachments');
