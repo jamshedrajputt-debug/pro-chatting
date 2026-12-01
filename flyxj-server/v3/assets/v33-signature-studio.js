@@ -60,45 +60,14 @@
   });
   apply(read());
  }
- const navs=[{id:'overview',text:'Home',symbol:'⌂'},{id:'orders',text:'Orders',symbol:'▤'},{id:'tracking',text:'Tracking',symbol:'◇'},{id:'finance',text:'Finance',symbol:'▥'},{id:'settings',text:'Settings',symbol:'⚙'}];
- function signedIn(){return typeof state!=='undefined'&&!!state.me}
- function syncTabs(){
-  const tabs=$('fx33MobileTabs');if(!tabs)return;
-  tabs.hidden=!signedIn();
-  tabs.style.display=signedIn()?'':'none';
-  const active=document.querySelector('.sidebar-nav [data-nav].active')?.dataset.nav;
-  for(const b of tabs.querySelectorAll('button[data-fx33-go]')){
-   const isActive=b.dataset.fx33Go===active;
-   b.classList.toggle('active',isActive);
-   if(isActive)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
-   const corresponding=document.querySelector('.sidebar-nav [data-nav="'+b.dataset.fx33Go+'"]');
-   b.hidden=!corresponding||corresponding.classList.contains('hidden');
-  }
+ // The existing V8 navigation already handles Home, Orders, Files, Chat and
+ // More (which contains Tracking, Finance and Settings). A second fixed nav
+ // obscured content on 360–430px Android screens. Reuse V8 instead.
+ function unifyBottomNav(){
+  const nav=$('fx8Nav');
+  if(nav)nav.classList.add('fx34-unified-nav');
  }
- function createTabs(){
-  const shell=$('dashboardShell');
-  if(!shell||$('fx33MobileTabs'))return;
-  const nav=element('nav','fx33-mobile-tabs');nav.id='fx33MobileTabs';nav.setAttribute('aria-label','Mobile workspace navigation');
-  for(const item of navs){
-   const b=element('button','fx33-mobile-tab');
-   b.type='button';b.dataset.fx33Go=item.id;b.setAttribute('aria-label','Go to '+item.text);
-   const icon=element('span','',item.symbol);icon.setAttribute('aria-hidden','true');
-   b.append(icon,element('small','',item.text));
-   b.addEventListener('click',()=>{
-    if(!signedIn())return;
-    const target=document.querySelector('.sidebar-nav [data-nav="'+item.id+'"]');
-    if(!target||target.classList.contains('hidden'))return;
-    target.click();syncTabs();
-   });
-   nav.append(b);
-  }
-  shell.append(nav);
-  const sidebar=document.querySelector('.sidebar-nav');
-  if(sidebar)new MutationObserver(syncTabs).observe(sidebar,{subtree:true,attributes:true,attributeFilter:['class']});
-  new MutationObserver(syncTabs).observe(shell,{attributes:true,attributeFilter:['class']});
-  syncTabs();
- }
- function init(){apply(read());createSettings();createTabs()}
+ function init(){apply(read());createSettings();unifyBottomNav()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
  window.FlyxjV33Studio={defaults:()=>({...DEFAULTS}),apply};
 })();

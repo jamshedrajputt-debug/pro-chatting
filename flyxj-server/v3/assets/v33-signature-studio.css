@@ -73,3 +73,65 @@ body[data-fx-theme="dark"] .fx33-pref-reset{color:#e2eadb;border-color:#536d5d}
  body[data-fx-theme="dark"] .fx33-mobile-tab.active{color:#e0c48f;background:#304c40}
 }
 @media(prefers-reduced-motion:reduce){.fx33-mobile-tabs{backdrop-filter:none}}
+
+/* V34 Android polish: one persistent nav, comfortable 48px touch targets,
+   safe-area padding, controls that never spill outside narrow phone widths. */
+.fx33-mobile-tabs{display:none!important}
+@media(max-width:780px){
+ body:has(#dashboardShell:not(.hidden)) .fx8-bottom-nav:not(.hidden){
+  display:flex!important;z-index:510;left:0;right:0;bottom:0;
+  gap:3px;align-items:stretch;justify-content:space-around;
+  padding:7px max(8px,env(safe-area-inset-left,0px))
+    calc(8px + env(safe-area-inset-bottom,0px))
+    max(8px,env(safe-area-inset-right,0px));
+  background:#fffefaF5!important;border-top:1px solid #e0d4b9!important;
+  box-shadow:0 -8px 25px #12352a1a!important;backdrop-filter:blur(16px)
+ }
+ .fx8-bottom-nav button{min-height:49px;min-width:0;flex:1;gap:4px;
+  padding:7px 3px;color:#597367!important;font:720 11px system-ui;
+  border-radius:12px;touch-action:manipulation}
+ .fx8-bottom-nav button svg{width:22px;height:22px}
+ .fx8-bottom-nav button[aria-current="page"]{background:var(--fx33-brand-soft)!important;
+  color:var(--fx33-brand)!important}
+ .fx8-bottom-nav button:focus-visible{outline:2px solid var(--fx33-gold);outline-offset:-2px}
+ .page-content{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+ .page-content .fx23-settings-grid{min-width:0}
+ .page-content :is(.fx23-setting-card,.fx33-preference-card,.fx31-security,.main-column,.filter-bar){min-width:0;max-width:100%;box-sizing:border-box}
+ .page-content :is(input,select,textarea){box-sizing:border-box}
+ .page-content .fx31-security :is(input,button){max-width:100%;min-width:0}
+ .fx33-pref-head>div:first-child{min-width:0;flex:1}
+}
+@media(max-width:420px){
+ .page-content{padding-inline:12px!important}
+ .fx23-setting-card{padding:16px!important}
+ .fx33-pref-field select{font-size:14px}
+ .fx23-settings-intro{padding:18px!important}
+ .fx33-pref-head{align-items:flex-start}
+ .fx33-pref-head p{overflow-wrap:anywhere}
+ .topbar-actions{min-width:0}
+}
+body[data-fx-theme="dark"] .fx8-bottom-nav{background:#1b332cee!important;border-top-color:#45654d!important}
+body[data-fx-theme="dark"] .fx8-bottom-nav button{color:#c3d4c9!important}
+body[data-fx-theme="dark"] .fx8-bottom-nav button[aria-current="page"]{color:#f2d5a6!important;background:#325244!important}
+body[data-fx-theme="dark"] .fx23-setting-card label:not(.fx31-show-pass){color:#d2e1d4}
+body[data-fx-theme="dark"] .fx33-pref-head h3{color:#f0f3e9}
+
+/* V34 touch correctness: a collapsed chat widget must NEVER form an invisible
+   click-blocking layer over Settings, order actions, input fields or Android nav. */
+#floatingChatPanel.floating-chat-panel.hidden,
+#floatingChatButton.floating-chat.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#floatingChatPanel.floating-chat-panel:not(.hidden){pointer-events:auto}
+@media(max-width:780px){
+ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ .fx23-settings{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ .fx33-pref-reset{scroll-margin-block:72px 140px;min-height:44px}
+ #floatingChatPanel.floating-chat-panel:not(.hidden){bottom:calc(83px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 160px)}
+ #floatingChatButton.floating-chat:not(.hidden){bottom:calc(86px + env(safe-area-inset-bottom,0px));right:12px}
+}
+
+/* Keep the new settings header a compact elegant control panel rather than
+   inheriting V23's old 290px minimum card height. */
+#fx33Preferences.fx33-preference-card{min-height:0!important;gap:12px!important}
+#fx33Preferences .fx33-pref-head>div:first-child{min-height:0!important}
+#fx33Preferences .fx33-pref-field span{font-size:12px;line-height:1.4}
+#fx33Preferences .fx33-pref-actions{margin-top:1px}
