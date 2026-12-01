@@ -7,9 +7,15 @@
     "start": "node server.js",
     "dev": "node server.js",
     "ngrok": "ngrok http 3000",
-    "test": "echo \"No tests specified\" && exit 0"
+    "test": "node --check server.js && node --check public/script.js && node --test"
   },
-  "keywords": ["chat", "encrypted", "real-time", "socket.io", "webcrypto"],
+  "keywords": [
+    "chat",
+    "encrypted",
+    "real-time",
+    "socket.io",
+    "webcrypto"
+  ],
   "author": "Jamshed Rajputt",
   "license": "ISC",
   "type": "commonjs",
