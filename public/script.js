@@ -1088,12 +1088,14 @@ async function updateProfile() {
 
     user = data.newUsername || user;
     avatar = data.avatar || getDefaultAvatar(user);
-    // Clear the previous plaintext session key after rotating its encrypted backup.
-    if (newPassword && encryptedPrivate) {
-        localStorage.removeItem("sessionPrivateKey");
-        // The current in-memory key remains usable until the next authenticated login.
-    }
     localStorage.setItem("savedUsername", user);
+    if (newPassword && encryptedPrivate) {
+        // Reauthentication reloads the private key using its newly encrypted backup.
+        closeProfile();
+        logout();
+        alert("Password changed successfully. Please sign in again with your new password.");
+        return;
+    }
     
     // Save chat color if changed
     if (colorPicker && colorPicker.value) {
