@@ -27,6 +27,13 @@ jobs:
           node --check flyxj-server/v3/assets/v33-signature-studio.js
           node --check flyxj-server/v3/tests/v34-android-device-browser.test.js
           node --check flyxj-server/v3/server.js
+      - name: Live FlyXJ production read-only asset and login-page smoke
+        run: |
+          set -euo pipefail
+          url="https://flyxj-order-manager-free.onrender.com"
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 60 "$url/" | grep -q 'v33-signature-studio.css'
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 60 "$url/assets/v33-signature-studio.js" | grep -q 'Signature Studio'
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 60 "$url/assets/v33-signature-studio.css" | grep -q 'fx33-preference-card'
       - name: Samsung Ultra, Infinix, small Android, tablet and desktop browser interaction tests
         run: node --test flyxj-server/v3/tests/v34-android-device-browser.test.js
       - name: Existing Signature Studio, V32 permissions and full business regression
