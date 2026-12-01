@@ -128,3 +128,10 @@ body[data-fx-theme="dark"] .fx33-pref-head h3{color:#f0f3e9}
  #floatingChatPanel.floating-chat-panel:not(.hidden){bottom:calc(83px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 160px)}
  #floatingChatButton.floating-chat:not(.hidden){bottom:calc(86px + env(safe-area-inset-bottom,0px));right:12px}
 }
+
+/* Keep the new settings header a compact elegant control panel rather than
+   inheriting V23's old 290px minimum card height. */
+#fx33Preferences.fx33-preference-card{min-height:0!important;gap:12px!important}
+#fx33Preferences .fx33-pref-head>div:first-child{min-height:0!important}
+#fx33Preferences .fx33-pref-field span{font-size:12px;line-height:1.4}
+#fx33Preferences .fx33-pref-actions{margin-top:1px}
