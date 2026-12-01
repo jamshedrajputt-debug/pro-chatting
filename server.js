@@ -169,8 +169,14 @@ app.post("/updateProfile", async (req, res) => {
     }
 
     if (newPassword) {
-        if (newPassword.length < 6) {
-            return res.json({ error: "Password must be at least 6 characters" });
+        if (typeof newPassword !== "string" || newPassword.length < 8) {
+            return res.json({ error: "New password must be at least 8 characters" });
+        }
+        if (!encryptedPrivateKey || !privateKeySalt || !privateKeyIv) {
+            return res.json({ error: "Encrypted messaging key must be updated along with your password" });
+        }
+        if (await bcrypt.compare(newPassword, user.password)) {
+            return res.json({ error: "Choose a different password from your current one" });
         }
         user.password = await bcrypt.hash(newPassword, 10);
     }
