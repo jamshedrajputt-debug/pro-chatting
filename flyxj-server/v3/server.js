@@ -1267,7 +1267,11 @@ const PRIVATE_CHAT_SALT='flyxj-private-chat-v35-fixed-2026';
 const PRIVATE_CHAT_HASH=process.env.FLYXJ_PRIVATE_CHAT_SCRYPT_HASH||
  '8eef71d39ad55883c5b2bc9360d8d85c6012054b0948cbb7f4425824c9c651e9';
 const privateUnlocks=new Map(),privateAttempts=new Map();
+const privateParticipant=req=>
+ (req.user.role==='customer'&&req.user.username===users[0].name)||
+ (req.user.role==='staff'&&req.user.username===users[1].name);
 const privateAllowed=req=>{
+ if(!privateParticipant(req))return false;
  const expires=privateUnlocks.get(req.token);
  return typeof expires==='number'&&expires>Date.now()&&expires<=req.user.expires;
 };
@@ -1284,6 +1288,7 @@ const verifyPrivateCode=value=>{
 };
 app.get('/api/chat/private/status',auth,(req,res)=>res.json({unlocked:privateAllowed(req)}));
 app.post('/api/chat/private/unlock',auth,csrf,(req,res)=>{
+ if(!privateParticipant(req))return err(res,403,'Private chat is only for User A and User B');
  const key=req.user.username+':'+(req.ip||'ip');
  const entry=privateAttempts.get(key)||{count:0,first:Date.now()};
  if(Date.now()-entry.first>15*60000){entry.count=0;entry.first=Date.now();}
