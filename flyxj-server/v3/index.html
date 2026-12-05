@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/v31-interactive-security.css?v=flyxj-v31-20261201">
 <link rel="stylesheet" href="/assets/v32-ultra-workspace.css?v=flyxj-v32-20261201">
 <link rel="stylesheet" href="/assets/v33-signature-studio.css?v=flyxj-v33-20261201">
-<style>.fx35-private-entry{color:#f6dfb5;text-decoration:none;font-size:11px;font-weight:780;border:1px solid #ead49a75;padding:8px 9px;border-radius:9px;white-space:nowrap;min-height:37px;display:inline-flex;align-items:center}.fx35-private-entry:focus-visible{outline:2px solid #ead49a}@media(max-width:390px){.fx35-private-entry{padding:7px 6px;font-size:10px}}</style>
+<style>.fx35-clear-entry{cursor:pointer;flex-shrink:0;background:#ffffff0c;font-family:inherit}.fx35-clear-entry:disabled{opacity:.5}@media(max-width:390px){.fx35-clear-entry{padding:6px 4px!important;font-size:9px!important}}.fx35-private-entry{color:#f6dfb5;text-decoration:none;font-size:11px;font-weight:780;border:1px solid #ead49a75;padding:8px 9px;border-radius:9px;white-space:nowrap;min-height:37px;display:inline-flex;align-items:center}.fx35-private-entry:focus-visible{outline:2px solid #ead49a}@media(max-width:390px){.fx35-private-entry{padding:7px 6px;font-size:10px}}</style>
 <script defer src="/assets/flyxj-money-inputs.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/flyxj-money-dashboard.js?v=flyxj-v22-partial-20261128"></script>
 <script defer src="/assets/two-way-notifications.js?v=flyxj-v14-open-alert-20261128"></script>
@@ -225,7 +225,7 @@
 </div>
 <a id="floatingChatButton" class="floating-chat hidden" href="/chat" role="button" aria-label="Open live chat" aria-expanded="false"><span>✉</span><span id="chatUnread" class="chat-unread hidden">0</span></a>
 <section id="floatingChatPanel" class="floating-chat-panel hidden" role="dialog" aria-label="Direct customer and staff live chat">
-  <div class="chat-widget-header"><div><strong>✉ FlyXJ Live Chat</strong><small id="chatPresence">Connecting…</small></div><a href="/private-chat" class="fx35-private-entry" aria-label="Open private password-protected chat">♢ Private</a><button type="button" id="chatClose" aria-label="Minimize chat">×</button></div>
+  <div class="chat-widget-header"><div><strong>✉ FlyXJ Live Chat</strong><small id="chatPresence">Connecting…</small></div><a href="/private-chat" class="fx35-private-entry" aria-label="Open private password-protected chat">♢ Private</a><button type="button" id="clearNormalChatWidget" class="fx35-private-entry fx35-clear-entry" aria-label="Clear my normal chat history" title="Clear my normal chat history">Clear</button><button type="button" id="chatClose" aria-label="Minimize chat">×</button></div>
   <div class="chat-widget-messages" id="chatMessages"><div class="muted tiny">Your messages will appear here.</div></div>
   <form id="directChatForm" class="chat-widget-compose"><div id="chatFileName" class="muted tiny"></div><div class="chat-input-row"><label class="chat-attach" for="chatAttach" title="Attach image">⊕</label><input id="chatAttach" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden"><textarea id="chatInput" rows="2" maxlength="1500" placeholder="Type a message..."></textarea><button type="submit">➤</button></div></form>
 </section>
