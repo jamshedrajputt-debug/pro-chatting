@@ -4,6 +4,7 @@ on:
     branches:
       - flyxj-android-apk-build-20261123
       - flyxj-android-v10-batch-share-20261128
+      - feature/flyxj-android-v22-private-voice
       - feature/flyxj-android-v21-apk-alerts
     paths:
       - 'flyxj-android/releases/*.ready'
@@ -12,7 +13,7 @@ permissions:
   contents: write
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: android-actions/setup-android@v4
