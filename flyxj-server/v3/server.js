@@ -410,7 +410,7 @@ app.get('/api/notifications',auth,(req,res)=>{
   }
  }
  for(const m of directChat){
-  if(!m||!m.id||!m.at||m.to!==account||m.from===account)continue;
+  if(!m||!m.id||!m.at||isPrivateChat(m)||m.deleted_at||m.to!==account||m.from===account)continue;
   feed.push({id:'chat:'+m.id,at:m.at,type:'chat',title:'New message from '+m.from,
    body:text(m.body||'Photo received',120),url:'/chat'});
  }
@@ -1260,18 +1260,73 @@ app.get('/api/finance.csv',auth,(req,res)=>{
 });
 
 
+/* V35: private room is gated after normal account authentication.
+ * The fixed shared code is stored as a scrypt verifier; never ship plaintext.
+ * A shared 8-digit code is NOT end-to-end encryption. */
+const PRIVATE_CHAT_SALT='flyxj-private-chat-v35-fixed-2026';
+const PRIVATE_CHAT_HASH=process.env.FLYXJ_PRIVATE_CHAT_SCRYPT_HASH||
+ '8eef71d39ad55883c5b2bc9360d8d85c6012054b0948cbb7f4425824c9c651e9';
+const privateUnlocks=new Map(),privateAttempts=new Map();
+const privateParticipant=req=>
+ (req.user.role==='customer'&&req.user.username===users[0].name)||
+ (req.user.role==='staff'&&req.user.username===users[1].name);
+const privateAllowed=req=>{
+ if(!privateParticipant(req))return false;
+ const expires=privateUnlocks.get(req.token);
+ return typeof expires==='number'&&expires>Date.now()&&expires<=req.user.expires;
+};
+const privateGuard=(req,res,next)=>privateAllowed(req)?next():err(res,403,'Unlock private chat first');
+const isPrivateChat=m=>m.room==='private';
 const chatVisible=(u,m)=>u.role==='staff'||m.from===u.username||m.to===u.username;
+const chatCanAccess=(req,m)=>chatVisible(req.user,m)&&(!isPrivateChat(m)||privateAllowed(req));
+const verifyPrivateCode=value=>{
+ if(typeof value!=='string'||value.length>128)return false;
+ const expected=Buffer.from(PRIVATE_CHAT_HASH,'hex');
+ if(expected.length!==32)return false;
+ const actual=crypto.scryptSync(value,PRIVATE_CHAT_SALT,32);
+ return crypto.timingSafeEqual(expected,actual);
+};
+app.get('/api/chat/private/status',auth,(req,res)=>res.json({unlocked:privateAllowed(req)}));
+app.post('/api/chat/private/unlock',auth,csrf,(req,res)=>{
+ if(!privateParticipant(req))return err(res,403,'Private chat is only for User A and User B');
+ const key=req.user.username+':'+(req.ip||'ip');
+ const entry=privateAttempts.get(key)||{count:0,first:Date.now()};
+ if(Date.now()-entry.first>15*60000){entry.count=0;entry.first=Date.now();}
+ if(entry.count>=6)return err(res,429,'Too many attempts; retry in 15 minutes');
+ if(!verifyPrivateCode(req.body?.password)){
+  entry.count++;privateAttempts.set(key,entry);
+  return err(res,403,'Incorrect private chat password');
+ }
+ privateAttempts.delete(key);
+ privateUnlocks.set(req.token,Math.min(Date.now()+12*3600000,req.user.expires));
+ res.json({ok:true,unlocked:true});
+});
+app.post('/api/chat/private/lock',auth,csrf,(req,res)=>{
+ privateUnlocks.delete(req.token);res.json({ok:true});
+});
 const presentChat=m=>({id:m.id,from:m.from,to:m.to,body:m.body,at:m.at,seen_by:m.seen_by||[],
- photo_url:m.photo_file?'/api/chat/'+m.id+'/photo':null});
+ photo_url:m.photo_file?'/api/chat/'+m.id+'/photo':null,
+ room:isPrivateChat(m)?'private':'normal',edited_at:m.edited_at||null,
+ deleted:!!m.deleted_at,audio_url:m.audio_base64?'/api/chat/private/'+m.id+'/audio':null});
 const presentPresence=()=>({staff_online:[...trackingClients].some(c=>c.role==='staff'),
  customer_online:[...trackingClients].some(c=>c.role==='customer')});
-app.get('/api/chat',auth,(req,res)=>{
- res.json({messages:directChat.filter(m=>chatVisible(req.user,m)).slice(-300).map(presentChat),presence:presentPresence()});
+app.get('/api/chat/private',auth,privateGuard,(req,res)=>{
+ res.json({messages:directChat.filter(m=>isPrivateChat(m)&&chatCanAccess(req,m)).slice(-250).map(presentChat),presence:presentPresence()});
 });
-app.post('/api/chat',auth,csrf,async(req,res)=>{
+app.get('/api/chat',auth,(req,res)=>{
+ res.json({messages:directChat.filter(m=>!isPrivateChat(m)&&chatVisible(req.user,m)).slice(-300).map(presentChat),presence:presentPresence()});
+});
+app.post(['/api/chat','/api/chat/private'],auth,csrf,async(req,res)=>{
+ const inPrivate=req.path==='/api/chat/private';
+ if(inPrivate&&!privateAllowed(req))return err(res,403,'Unlock private chat first');
+ const audio=inPrivate?req.body?.audio:null;
+ const audioMatch=typeof audio==='string'?/^data:audio\/(webm|ogg|mp4|mpeg);base64,([A-Za-z0-9+/=]+)$/.exec(audio):null;
+ const audioBytes=audioMatch?Buffer.from(audioMatch[2],'base64'):null;
+ if(audio&&(!audioMatch||!audioBytes||audioBytes.length<200||audioBytes.length>750000))
+  return err(res,400,'Voice recording must be 750KB or less');
  const body=text(req.body?.message,1500);
  const image=req.body?.photo,pic=image?imageData(image):null;
- if((image&&!pic)||(!body&&!pic))return err(res,400,'Enter a message or JPG/PNG/WebP photo under 2.5MB');
+ if((image&&!pic)||(!body&&!pic&&!audioBytes))return err(res,400,'Enter text, photo or a supported voice recording');
  const to=req.user.role==='staff'?users[0].name:users[1].name;
  let file=null;
  try{
@@ -1280,12 +1335,15 @@ app.post('/api/chat',auth,csrf,async(req,res)=>{
    fs.writeFileSync(path.join(CHAT_PHOTO_DIR,file),pic.bytes,{flag:'wx'});
    if(persistent.enabled)await persistent.uploadLocalFile(CHAT_PHOTO_DIR,file,'chat-images');
   }
-  const msg={id:crypto.randomUUID(),from:req.user.username,to,body,at:now(),photo_file:file,seen_by:[req.user.username]};
+  const msg={id:crypto.randomUUID(),from:req.user.username,to,body,at:now(),photo_file:file,seen_by:[req.user.username],
+  ...(inPrivate?{room:'private'}:{}),
+  ...(audioBytes?{audio_base64:audioBytes.toString('base64'),audio_mime:'audio/'+audioMatch[1]}:{})};
   directChat.push(msg);
   if(directChat.length>3000)directChat=directChat.slice(-3000);
   await saveAtomic(CHAT_FILE,directChat);
   const safe=presentChat(msg);
-  pushEvent('chat',safe,c=>c.role==='staff'||c.username===msg.from||c.username===msg.to);
+  if(inPrivate)pushEvent('private_chat_changed',{changed:true},c=>c.username===msg.from||c.username===msg.to);
+  else pushEvent('chat',safe,c=>c.role==='staff'||c.username===msg.from||c.username===msg.to);
   res.status(201).json({message:safe});
  }catch(e){
   if(file)try{fs.unlinkSync(path.join(CHAT_PHOTO_DIR,file))}catch{}
@@ -1294,17 +1352,56 @@ app.post('/api/chat',auth,csrf,async(req,res)=>{
 });
 app.get('/api/chat/:id/photo',auth,(req,res)=>{
  const m=directChat.find(x=>x.id===req.params.id);
- if(!m||!chatVisible(req.user,m)||!m.photo_file)return err(res,404,'Chat photo not found');
+ if(!m||!chatCanAccess(req,m)||!m.photo_file||m.deleted_at)return err(res,404,'Chat photo not found');
  const ext=m.photo_file.split('.').pop();
  return storedAttachment(req,res,CHAT_PHOTO_DIR,m.photo_file,'image/'+(ext==='jpg'?'jpeg':ext));
 });
 app.post('/api/chat/read',auth,csrf,async(req,res)=>{
  let changes=0;
- for(const m of directChat)if(chatVisible(req.user,m)&&!(m.seen_by||[]).includes(req.user.username)){
+ for(const m of directChat)if(!isPrivateChat(m)&&chatVisible(req.user,m)&&!(m.seen_by||[]).includes(req.user.username)){
   m.seen_by=[...(m.seen_by||[]),req.user.username];changes++;
  }
  if(changes){await saveAtomic(CHAT_FILE,directChat);pushEvent('chat_read',{username:req.user.username},()=>true)}
  res.json({ok:true,marked:changes});
+});
+
+app.post('/api/chat/private/read',auth,csrf,privateGuard,async(req,res)=>{
+ let count=0;
+ for(const m of directChat)if(isPrivateChat(m)&&chatCanAccess(req,m)&&!(m.seen_by||[]).includes(req.user.username)){
+  m.seen_by=[...(m.seen_by||[]),req.user.username];count++;
+ }
+ if(count){await saveAtomic(CHAT_FILE,directChat);pushEvent('private_chat_changed',{changed:true},()=>true)}
+ res.json({ok:true,marked:count});
+});
+app.get('/api/chat/private/:id/audio',auth,privateGuard,(req,res)=>{
+ const m=directChat.find(x=>x.id===req.params.id);
+ if(!m||!isPrivateChat(m)||!chatCanAccess(req,m)||m.deleted_at||!m.audio_base64)return err(res,404,'Audio unavailable');
+ res.set('Content-Type',m.audio_mime||'audio/webm');
+ res.set('Cache-Control','private, no-store');
+ res.send(Buffer.from(m.audio_base64,'base64'));
+});
+app.patch('/api/chat/:id',auth,csrf,async(req,res)=>{
+ const m=directChat.find(x=>x.id===req.params.id);
+ if(!m||!chatCanAccess(req,m))return err(res,404,'Message unavailable');
+ if(m.from!==req.user.username)return err(res,403,'Only sender can edit');
+ if(m.deleted_at)return err(res,409,'Deleted message cannot be edited');
+ const body=text(req.body?.message,1500);
+ if(!body)return err(res,400,'Message cannot be empty');
+ m.body=body;m.edited_at=now();
+ await saveAtomic(CHAT_FILE,directChat);
+ pushEvent(isPrivateChat(m)?'private_chat_changed':'chat',isPrivateChat(m)?{changed:true}:presentChat(m),
+  c=>c.username===m.from||c.username===m.to);
+ res.json({message:presentChat(m)});
+});
+app.delete('/api/chat/:id',auth,csrf,async(req,res)=>{
+ const m=directChat.find(x=>x.id===req.params.id);
+ if(!m||!chatCanAccess(req,m))return err(res,404,'Message unavailable');
+ if(m.from!==req.user.username)return err(res,403,'Only sender can delete');
+ m.body='';m.deleted_at=now();delete m.audio_base64;m.photo_file=null;
+ await saveAtomic(CHAT_FILE,directChat);
+ pushEvent(isPrivateChat(m)?'private_chat_changed':'chat',isPrivateChat(m)?{changed:true}:presentChat(m),
+  c=>c.username===m.from||c.username===m.to);
+ res.json({ok:true,message:presentChat(m)});
 });
 app.get('/api/staff',auth,(req,res)=>{
  if(req.user.role!=='staff')return err(res,403,'Staff only');
@@ -1399,6 +1496,7 @@ app.use('/assets',(req,res,next)=>{res.set('Cache-Control','no-store, max-age=0'
 app.use('/assets',express.static(path.join(__dirname,'assets'),{index:false,maxAge:'5m'}));
 app.use('/assets',express.static(path.join(__dirname,'../v2/assets'),{index:false,maxAge:'5m'}));
 app.get('/chat',(req,res)=>{res.set('Cache-Control','no-store, max-age=0');res.sendFile(path.join(__dirname,'mobile-chat.html'))});
+app.get('/private-chat',(req,res)=>{res.set('Cache-Control','no-store, max-age=0');res.sendFile(path.join(__dirname,'private-chat.html'))});
 app.get('/order/:id',(req,res)=>{if(!/^[1-9]\d{0,8}$/.test(req.params.id))return err(res,404,'Invalid order');res.set('Cache-Control','no-store, max-age=0');res.sendFile(path.join(__dirname,'order-sheet.html'))});
 app.get('/',(req,res)=>{res.set('Cache-Control','no-store, max-age=0');res.sendFile(path.join(__dirname,'index.html'))});
 app.use((req,res)=>err(res,404,'Not found'));

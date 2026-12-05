@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c4c3e"><title>FlyXJ · Private Atelier Chat</title>
+<link rel="stylesheet" href="/assets/v35-private-chat.css?v=1">
+<script defer src="/assets/v35-private-chat.js?v=1"></script>
+</head><body data-chat-theme="emerald">
+<div class="app">
+<header class="header">
+<a href="/chat" class="back" aria-label="Back to normal chat">‹</a>
+<div class="brand"><span class="eyebrow">FLYXJ · PRIVATE ATELIER</span><strong><span aria-hidden="true">♢</span> Secret conversation</strong><small id="chatPresence">Private access required</small></div>
+<button type="button" id="themeButton" class="icon-btn" aria-label="Choose chat theme" title="Themes">◐</button>
+<button type="button" id="lockButton" class="icon-btn" aria-label="Lock private chat" title="Lock room">♙</button>
+</header>
+<div class="security-note">Private room · Both accounts must unlock individually · Not end-to-end encrypted</div>
+<section class="unlock" id="unlockPanel" aria-label="Unlock private conversation">
+<div class="lock-art" aria-hidden="true">♢</div>
+<span class="eyebrow">EXCLUSIVE ACCESS</span><h1>Private Atelier</h1>
+<p>Enter the shared private chat code. Your regular FlyXJ login is required first.</p>
+<form id="unlockForm"><label for="privateCode">Private chat password</label>
+<input id="privateCode" type="password" autocomplete="off" inputmode="numeric" maxlength="128" required placeholder="Enter shared password">
+<button id="unlockSubmit" type="submit">Unlock conversation <span aria-hidden="true">→</span></button></form>
+<p id="unlockError" class="error" role="alert"></p>
+</section>
+<section class="conversation hidden" id="conversation" aria-label="Private conversation">
+<div class="timeline" id="timeline" aria-live="polite"><p class="empty">Opening private messages…</p></div>
+<form id="composer" class="composer">
+<div class="composer-head"><span id="recordStatus" aria-live="polite">Private · visible only after unlock</span><span id="composeHint"></span></div>
+<div class="tools">
+<button type="button" id="emojiButton" title="Emojis" aria-label="Choose emoji">☺</button>
+<button type="button" id="mentionButton" title="Mention other user" aria-label="Mention other user">@</button>
+<button type="button" id="recordButton" title="Record voice message" aria-label="Start recording">🎙</button>
+<button type="button" id="cancelRecord" class="hidden" title="Cancel recording">Cancel</button>
+<div class="theme-panel hidden" id="emojiPanel" aria-label="Emoji choices"></div>
+</div>
+<div class="compose-row"><textarea id="messageInput" maxlength="1500" rows="2" placeholder="Write a private message…" aria-label="Private message"></textarea>
+<button id="sendButton" type="submit">Send</button></div>
+<p id="sendError" class="error" role="alert"></p>
+</form></section>
+<div id="themePanel" class="theme-panel hidden" role="group" aria-label="Chat theme">
+<span>CHAT PALETTE</span><button type="button" data-theme="emerald">Emerald Gold</button>
+<button type="button" data-theme="midnight">Midnight</button><button type="button" data-theme="rose">Rose Atelier</button>
+</div>
+</div></body></html>
