@@ -17,6 +17,7 @@ import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -26,11 +27,13 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER = 100;
     private static final int STORAGE_PERMISSION = 101;
+    private static final int RECORD_AUDIO_PERMISSION = 122;
     private static final String HOME = "file:///android_asset/start.html";
     private WebView webView;
     private android.webkit.ValueCallback<Uri[]> fileCallback;
     private String[] pendingDownload;
     private UpdateManager updateManager;
+    private PermissionRequest pendingAudioPermission;
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -46,7 +49,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new ShareBridge(this, webView), "FlyxjShare");
         webView.addJavascriptInterface(new AlertBridge(this, webView), "FlyxjAlerts");
         // Explicit version marker lets the hosted dashboard avoid repeating old update prompts.
-        settings.setUserAgentString(settings.getUserAgentString()+" FlyXJAndroid/21");
+        settings.setUserAgentString(settings.getUserAgentString()+" FlyXJAndroid/22");
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -54,6 +57,39 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView,true);
 
         webView.setWebChromeClient(new WebChromeClient() {
+            // Microphone is only requested after the user explicitly taps Record
+            // in the trusted, visible FlyXJ private chat. Never grant camera/video
+            // resources, and never activate audio in the background.
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    Uri origin = request.getOrigin();
+                    Uri current = Uri.parse(webView.getUrl() == null ? "" : webView.getUrl());
+                    boolean trusted = origin != null
+                        && "https".equals(origin.getScheme())
+                        && "flyxj-order-manager-free.onrender.com".equals(origin.getHost())
+                        && "https".equals(current.getScheme())
+                        && "flyxj-order-manager-free.onrender.com".equals(current.getHost())
+                        && "/private-chat".equals(current.getPath());
+                    String[] requested=request.getResources();
+                    if(!trusted || requested.length != 1
+                        || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(requested[0])){
+                        request.deny();return;
+                    }
+                    if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                        == PackageManager.PERMISSION_GRANTED){
+                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    }else{
+                        if(pendingAudioPermission != null)pendingAudioPermission.deny();
+                        pendingAudioPermission=request;
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, RECORD_AUDIO_PERMISSION);
+                    }
+                });
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request){
+                runOnUiThread(()->{
+                    if(pendingAudioPermission==request)pendingAudioPermission=null;
+                });
+            }
             @Override public boolean onShowFileChooser(WebView view,
                     android.webkit.ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback!=null) fileCallback.onReceiveValue(null);
@@ -173,6 +209,19 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] results){
         super.onRequestPermissionsResult(requestCode,permissions,results);
+        if(requestCode==RECORD_AUDIO_PERMISSION){
+            PermissionRequest request=pendingAudioPermission;
+            pendingAudioPermission=null;
+            if(request!=null){
+                Uri current=Uri.parse(webView==null?"":webView.getUrl());
+                boolean safe="https".equals(current.getScheme())&&
+                    "flyxj-order-manager-free.onrender.com".equals(current.getHost())&&
+                    "/private-chat".equals(current.getPath());
+                if(safe&&results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED)
+                    request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                else request.deny();
+            }
+        }
         if(requestCode==STORAGE_PERMISSION&&pendingDownload!=null){
             String[] args=pendingDownload;pendingDownload=null;
             if(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED)
