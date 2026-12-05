@@ -1315,7 +1315,7 @@ app.post(['/api/chat','/api/chat/private'],auth,csrf,async(req,res)=>{
  const inPrivate=req.path==='/api/chat/private';
  if(inPrivate&&!privateAllowed(req))return err(res,403,'Unlock private chat first');
  const audio=inPrivate?req.body?.audio:null;
- const audioMatch=typeof audio==='string'?/^data:audio\\/(webm|ogg|mp4|mpeg);base64,([A-Za-z0-9+/=]+)$/.exec(audio):null;
+ const audioMatch=typeof audio==='string'?/^data:audio\/(webm|ogg|mp4|mpeg);base64,([A-Za-z0-9+/=]+)$/.exec(audio):null;
  const audioBytes=audioMatch?Buffer.from(audioMatch[2],'base64'):null;
  if(audio&&(!audioMatch||!audioBytes||audioBytes.length<200||audioBytes.length>750000))
   return err(res,400,'Voice recording must be 750KB or less');
