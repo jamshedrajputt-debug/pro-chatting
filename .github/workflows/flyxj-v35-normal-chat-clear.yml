@@ -1,0 +1,32 @@
+name: FlyXJ V35 Normal Chat Clear and Edit Security
+on:
+  push:
+    branches: [feature/flyxj-v35-normal-chat-clear]
+  pull_request:
+    branches: [flyxj-orders-render-free]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-chat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund jsdom@26
+      - name: Check normal and private chat syntax
+        run: |
+          node --check flyxj-server/v3/server.js
+          node --check flyxj-server/v3/assets/mobile-chat.js
+          node --check flyxj-server/v3/assets/chat-extra.js
+          node --check flyxj-server/v3/assets/v35-private-chat.js
+      - name: Normal chat owner edit/delete and per-account Clear All
+        run: node --test flyxj-server/v3/tests/v35-normal-chat-clear.test.js
+      - name: Private chat and previous complete regression
+        run: |
+          node --test flyxj-server/v3/tests/v35-private-chat.test.js flyxj-server/v3/tests/v32-api-smoke.test.js flyxj-server/v3/tests/integration.test.js flyxj-server/v3/tests/order-actions.test.js

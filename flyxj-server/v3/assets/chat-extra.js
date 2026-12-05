@@ -23,10 +23,38 @@ function renderDirectChat(){
  for(const m of state.chat.slice(-120)){
   const div=node('div','chat-bubble'+(m.from===state.me?.username?' own':''));
   div.append(node('small','',m.from+' · '+time(m.at)));
-  if(m.body)div.append(node('div','chat-bubble-text',m.body));
+  if(m.deleted)div.append(node('div','chat-bubble-text','Message deleted'));
+  else if(m.body)div.append(node('div','chat-bubble-text',m.body));
+  if(m.edited_at)div.append(node('small','','Edited · '+time(m.edited_at)));
   if(m.photo_url){
    const img=node('img','chat-bubble-image');img.src=m.photo_url;img.alt='Image attachment';
    img.onclick=()=>window.open(img.src,'_blank','noopener');div.append(img);
+  }
+  if(m.from===state.me?.username&&!m.deleted){
+    const actions=node('div','fx35-chat-actions');
+    if(m.body){
+      const edit=node('button','fx35-chat-action','Edit');edit.type='button';
+      edit.onclick=async()=>{
+        const value=window.prompt('Edit your message',m.body);
+        if(value===null)return;
+        const message=value.trim();
+        if(!message||message.length>1500)return toast('Enter 1–1500 characters',true);
+        try{
+          await api('/api/chat/'+encodeURIComponent(m.id),{method:'PATCH',body:JSON.stringify({message})});
+          await loadDirectChat();
+        }catch(err){toast(err.message,true)}
+      };
+      actions.append(edit);
+    }
+    const remove=node('button','fx35-chat-action','Delete');remove.type='button';
+    remove.onclick=async()=>{
+      if(!window.confirm('Delete this message for both users?'))return;
+      try{
+        await api('/api/chat/'+encodeURIComponent(m.id),{method:'DELETE'});
+        await loadDirectChat();
+      }catch(err){toast(err.message,true)}
+    };
+    actions.append(remove);div.append(actions);
   }
   if(m.from===state.me?.username)div.append(node('small','',m.seen_by?.some(name=>name!==m.from)?'✓✓ Read':'✓ Sent'));
   wrap.append(div);
@@ -60,4 +88,30 @@ async function sendDirectChat(event){
   renderDirectChat();
  }catch(e){toast(e.message,true)}
  finally{btn.disabled=false}
+}
+
+/* Mobile/dashboard normal chat only. Clearing is an individual-user action;
+   the counterpart's conversation, private room and backups remain intact. */
+async function clearMyNormalChatWidget(){
+ const button=$('clearNormalChatWidget');
+ if(!state.me||!button)return;
+ const count=state.chat?.length||0;
+ if(!count)return toast('There are no normal chat messages to clear',true);
+ if(!window.confirm('Clear all '+count+' normal messages for YOUR account? The other user keeps their chat. Private Chat is unchanged.'))return;
+ button.disabled=true;
+ try{
+  await api('/api/chat/clear',{method:'POST',body:JSON.stringify({confirm:'CLEAR_MY_NORMAL_CHAT'})});
+  await loadDirectChat();
+  toast('Normal chat cleared for your account');
+ }catch(e){toast(e.message,true)}
+ finally{button.disabled=false}
+}
+if(document.readyState==='loading'){
+ document.addEventListener('DOMContentLoaded',()=>{
+  const button=$('clearNormalChatWidget');
+  if(button)button.onclick=clearMyNormalChatWidget;
+ },{once:true});
+}else{
+ const button=$('clearNormalChatWidget');
+ if(button)button.onclick=clearMyNormalChatWidget;
 }
