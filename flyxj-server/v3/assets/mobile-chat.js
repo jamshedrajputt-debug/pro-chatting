@@ -28,12 +28,36 @@
   function bubble(m){
     var mine=m.from===state.me.username,div=make('article','bubble'+(mine?' mine':''));
     div.appendChild(make('small','',m.from+' · '+stamp(m.at)));
-    if(m.body)div.appendChild(make('div','message',m.body));
+    if(m.deleted)div.appendChild(make('div','message deleted','Message deleted'));
+    else if(m.body)div.appendChild(make('div','message',m.body));
+    if(m.edited_at)div.appendChild(make('small','','Edited · '+stamp(m.edited_at)));
     if(m.photo_url){
       var link=make('a');
       link.href=m.photo_url;link.target='_blank';link.rel='noopener noreferrer';
       var img=make('img');img.src=m.photo_url;img.alt='Attached chat photo';
       link.appendChild(img);div.appendChild(link);
+    }
+    if(mine&&!m.deleted){
+      var actions=make('div','bubble-actions');
+      if(m.body){
+        var edit=make('button','','Edit');edit.type='button';
+        edit.onclick=async function(){
+          var value=window.prompt('Edit message',m.body);
+          if(value===null)return;
+          value=value.trim();
+          if(!value||value.length>1500){showError('Enter 1–1500 characters');return}
+          try{await api('/api/chat/'+encodeURIComponent(m.id),'PATCH',{message:value});await fetchMessages(false)}
+          catch(e){showError(e.message)}
+        };
+        actions.appendChild(edit);
+      }
+      var remove=make('button','','Delete');remove.type='button';
+      remove.onclick=async function(){
+        if(!window.confirm('Delete this message for both users?'))return;
+        try{await api('/api/chat/'+encodeURIComponent(m.id),'DELETE');await fetchMessages(false)}
+        catch(e){showError(e.message)}
+      };
+      actions.appendChild(remove);div.appendChild(actions);
     }
     if(mine)div.appendChild(make('small','',m.seen_by&&m.seen_by.some(function(name){return name!==m.from})?'✓✓ Seen':'✓ Sent'));
     return div;
