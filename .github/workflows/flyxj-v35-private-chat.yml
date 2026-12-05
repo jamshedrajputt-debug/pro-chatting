@@ -18,6 +18,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund jsdom@26
       - name: Verify syntax of protected backend and chat UI
         run: |
           node --check flyxj-server/v3/server.js
