@@ -5,6 +5,24 @@
  const $=id=>document.getElementById(id);
  const state={me:null,unlocked:false,messages:[],events:null,loading:false,recording:null,stream:null,chunks:[],recordStarted:0};
  const themes=['emerald','midnight','rose'];
+ let exitLockSent=false;
+ // Clear the display synchronously and revoke the server unlock during exit.
+ // keepalive allows the POST to finish while Android WebView navigates away.
+ function lockOnExit(){
+  if(exitLockSent)return;
+  exitLockSent=true;
+  if(state.unlocked)setLocked(true);
+  state.events?.close();
+  if(!state.me?.csrf)return;
+  try{
+   fetch('/api/chat/private/lock',{
+    method:'POST',credentials:'same-origin',cache:'no-store',keepalive:true,
+    headers:{'x-csrf-token':state.me.csrf,'Content-Type':'application/json'},
+    body:'{}'
+   }).catch(()=>{});
+  }catch(e){}
+ }
+
  const store='flyxj-private-chat-theme-v35';
  const make=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e};
  const error=(id,msg)=>{$(id).textContent=msg||''};
@@ -104,13 +122,17 @@
   const btn=$('unlockSubmit');btn.disabled=true;error('unlockError','');
   try{
    await api('/api/chat/private/unlock','POST',{password:$('privateCode').value});
+   exitLockSent=false;
    $('privateCode').value='';setLocked(false);await refresh(true);
   }catch(e){error('unlockError',e.message)}
   finally{btn.disabled=false}
  }
  async function lock(){
-  try{await api('/api/chat/private/lock','POST',{})}catch(e){}
-  setLocked(true);error('unlockError','Private room locked.');
+  setLocked(true);
+  exitLockSent=true;
+  try{await api('/api/chat/private/lock','POST',{})}
+  catch(e){error('unlockError','Room hidden. Reopen to verify lock status.');return}
+  error('unlockError','Private room locked.');
  }
  async function sendMessage(e,audio){
   if(e)e.preventDefault();
@@ -219,18 +241,27 @@
   $('lockButton').addEventListener('click',lock);
   $('recordButton').addEventListener('click',toggleRecording);
   $('cancelRecord').addEventListener('click',()=>stopCapture(true));
-  window.addEventListener('pagehide',()=>{stopCapture(true);state.events?.close()});
+  // Back, close, app switch and browser tab hiding all lock the room.
+  window.addEventListener('pagehide',lockOnExit);
+  window.addEventListener('pageshow',e=>{
+   // Browser back-forward cache can restore page DOM without re-running JS.
+   // Never restore old private message bubbles from that cached page.
+   if(e.persisted){setLocked(true);exitLockSent=false;lockOnExit()}
+  });
   document.addEventListener('visibilitychange',()=>{
-   if(document.visibilityState==='hidden')stopCapture(true);
-   else refresh();
+   if(document.visibilityState==='hidden')lockOnExit();
+   else if(!state.unlocked){exitLockSent=false}
   });
  }
  async function start(){
   setup();setLocked(true);
   try{
    state.me=await api('/api/me');
-   const result=await api('/api/chat/private/status');
-   if(result.unlocked){setLocked(false);await refresh(true)}
+   // A fresh visit always requires password, even if an older session somehow
+   // survived pagehide (e.g. interrupted phone network / process termination).
+   await api('/api/chat/private/lock','POST',{});
+   setLocked(true);
+   error('unlockError','Enter your password to open the private room.');
    if(typeof EventSource!=='undefined'){
     const es=new EventSource('/api/events');state.events=es;
     es.addEventListener('private_chat_changed',()=>refresh());
