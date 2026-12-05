@@ -410,7 +410,7 @@ app.get('/api/notifications',auth,(req,res)=>{
   }
  }
  for(const m of directChat){
-  if(!m||!m.id||!m.at||isPrivateChat(m)||m.deleted_at||m.to!==account||m.from===account)continue;
+  if(!m||!m.id||!m.at||isPrivateChat(m)||m.deleted_at||chatHiddenFrom(account,m)||m.to!==account||m.from===account)continue;
   feed.push({id:'chat:'+m.id,at:m.at,type:'chat',title:'New message from '+m.from,
    body:text(m.body||'Photo received',120),url:'/chat'});
  }
@@ -1278,6 +1278,8 @@ const privateAllowed=req=>{
 const privateGuard=(req,res,next)=>privateAllowed(req)?next():err(res,403,'Unlock private chat first');
 const isPrivateChat=m=>m.room==='private';
 const chatVisible=(u,m)=>u.role==='staff'||m.from===u.username||m.to===u.username;
+const chatHiddenFrom=(user,m)=>Array.isArray(m.hidden_for)&&m.hidden_for.includes(user);
+const normalChatVisible=(user,m)=>!isPrivateChat(m)&&chatVisible(user,m)&&!chatHiddenFrom(user.username,m);
 const chatCanAccess=(req,m)=>chatVisible(req.user,m)&&(!isPrivateChat(m)||privateAllowed(req));
 const verifyPrivateCode=value=>{
  if(typeof value!=='string'||value.length>128)return false;
@@ -1314,7 +1316,7 @@ app.get('/api/chat/private',auth,privateGuard,(req,res)=>{
  res.json({messages:directChat.filter(m=>isPrivateChat(m)&&chatCanAccess(req,m)).slice(-250).map(presentChat),presence:presentPresence()});
 });
 app.get('/api/chat',auth,(req,res)=>{
- res.json({messages:directChat.filter(m=>!isPrivateChat(m)&&chatVisible(req.user,m)).slice(-300).map(presentChat),presence:presentPresence()});
+ res.json({messages:directChat.filter(m=>normalChatVisible(req.user,m)).slice(-300).map(presentChat),presence:presentPresence()});
 });
 app.post(['/api/chat','/api/chat/private'],auth,csrf,async(req,res)=>{
  const inPrivate=req.path==='/api/chat/private';
@@ -1350,6 +1352,25 @@ app.post(['/api/chat','/api/chat/private'],auth,csrf,async(req,res)=>{
   err(res,500,'Could not send chat message');
  }
 });
+// V35.1: Clear the regular chat for *this account only*. Other user's
+// messages, attachments, private room and backups remain untouched.
+// Hidden messages are never returned to the clearing account again.
+app.post('/api/chat/clear',auth,csrf,async(req,res)=>{
+ if(req.body?.confirm!=='CLEAR_MY_NORMAL_CHAT')return err(res,400,'Explicit confirmation required');
+ const account=req.user.username;
+ let cleared=0;
+ for(const m of directChat){
+  if(!normalChatVisible(req.user,m))continue;
+  m.hidden_for=[...(Array.isArray(m.hidden_for)?m.hidden_for:[]),account];
+  cleared++;
+ }
+ if(cleared){
+  try{await saveAtomic(CHAT_FILE,directChat)}
+  catch(e){console.error('Chat clear storage error',e.message);return err(res,503,'Chat could not be cleared safely')}
+  pushEvent('chat_cleared',{cleared:true},c=>c.username===account);
+ }
+ res.json({ok:true,cleared,scope:'this-account',private_chat_unchanged:true});
+});
 app.get('/api/chat/:id/photo',auth,(req,res)=>{
  const m=directChat.find(x=>x.id===req.params.id);
  if(!m||!chatCanAccess(req,m)||!m.photo_file||m.deleted_at)return err(res,404,'Chat photo not found');
@@ -1358,7 +1379,7 @@ app.get('/api/chat/:id/photo',auth,(req,res)=>{
 });
 app.post('/api/chat/read',auth,csrf,async(req,res)=>{
  let changes=0;
- for(const m of directChat)if(!isPrivateChat(m)&&chatVisible(req.user,m)&&!(m.seen_by||[]).includes(req.user.username)){
+ for(const m of directChat)if(normalChatVisible(req.user,m)&&!(m.seen_by||[]).includes(req.user.username)){
   m.seen_by=[...(m.seen_by||[]),req.user.username];changes++;
  }
  if(changes){await saveAtomic(CHAT_FILE,directChat);pushEvent('chat_read',{username:req.user.username},()=>true)}
