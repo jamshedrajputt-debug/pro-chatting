@@ -99,6 +99,7 @@
       state.source=source;
       source.addEventListener('chat',function(){fetchMessages(true)});
       source.addEventListener('chat_read',function(){fetchMessages(true)});
+      source.addEventListener('chat_cleared',function(){fetchMessages(false)});
       source.addEventListener('presence',function(event){
         try{setPresence(JSON.parse(event.data))}catch(e){}
       });
@@ -155,6 +156,19 @@
   async function initialize(){
     $('compose').addEventListener('submit',send);
     $('refreshChat').addEventListener('click',function(){fetchMessages(false)});
+    $('clearNormalChat').addEventListener('click',async function(){
+      if(!state.me)return;
+      var count=state.messages.length;
+      if(!count){showError('There are no normal chat messages to clear.');return}
+      if(!window.confirm('Clear all '+count+' normal chat message(s) from YOUR account? The other user will still see their history. Private Chat will stay unchanged.'))return;
+      var button=this;button.disabled=true;showError('');
+      try{
+        await api('/api/chat/clear','POST',{confirm:'CLEAR_MY_NORMAL_CHAT'});
+        state.messages=[];render();await fetchMessages(false);
+        showError('Normal chat cleared for your account. The other user and Private Chat are unaffected.');
+      }catch(e){showError(e.message)}
+      finally{button.disabled=false}
+    });
     $('photo').addEventListener('change',function(){
       var f=this.files&&this.files[0],preview=$('filePreview');
       preview.textContent=f?'Attached: '+f.name:'';preview.style.display=f?'block':'none';
