@@ -71,9 +71,17 @@
  }
  async function boot(){
   try{
-   user=await api('/api/me');order=(await api('/api/orders/'+id)).order;
+   user=await api('/api/me');
+   // Reveal authorized User B controls before loading any other scripts/data.
+   // A failure in currency UI must never silently hide tracking and cost forms.
+   const staff=user.role==='staff';
+   $('flyxjMobileStaffControls')?.classList.toggle('hidden',!staff);
+   $('fx9EarningCard')?.classList.toggle('hidden',staff);
+   const feedback=$('fx9ControlsFeedback');
+   if(feedback)feedback.textContent=staff?'User B authorised · Loading order details…':'';
+   order=(await api('/api/orders/'+id)).order;
    const sf=$('fx9ShipForm'),form=$('fx9FinanceForm'),stage=$('fx9StatusForm'),earn=$('fx9EarningForm');
-   if(!sf||!form||!stage||!earn||!window.FlyxjCurrency)throw Error('Finance controls missing. Refresh app.');
+   if(!sf||!form||!stage||!earn||!window.FlyxjCurrency)throw Error('Finance controls could not load. Refresh this order.');
    if(user.role==='staff'){
     const rate=field(form,'fx_pkr_per_usd');
     makingMoney=FlyxjCurrency.connect(field(form,'making_pkr'),field(form,'making_currency'),rate,$('fx9CostConversion'));
@@ -115,7 +123,15 @@
     };
    }
    render();
-  }catch(e){if($('fx9ShipmentSummary'))$('fx9ShipmentSummary').textContent='Unable to load order finance: '+e.message}
+   if(feedback&&user.role==='staff')feedback.textContent='✓ Ready to save shipping ID, making cost and shipping cost.';
+  }catch(e){
+   const feedback=$('fx9ControlsFeedback');
+   if(feedback&&user?.role==='staff'){
+    feedback.textContent='Controls could not initialise: '+e.message+' · Try refreshing the order.';
+    feedback.style.color='#b03240';
+   }
+   if($('fx9ShipmentSummary'))$('fx9ShipmentSummary').textContent='Unable to load order finance: '+e.message;
+  }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();

@@ -1,0 +1,30 @@
+name: FlyXJ V36 User B Order View Regression
+on:
+  push:
+    branches: [fix/flyxj-v36-userb-order-controls]
+  pull_request:
+    branches: [flyxj-orders-render-free]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund jsdom@26
+      - name: JavaScript syntax verification
+        run: |
+          node --check flyxj-server/v3/assets/mobile-staff-controls.js
+          node --check flyxj-server/v3/assets/order-sheet.js
+          node --check flyxj-server/v3/server.js
+      - name: User B Android Order View, tracking and finance inputs
+        run: node --test flyxj-server/v3/tests/v36-userb-order-controls.test.js
+      - name: Existing orders, permissions and finance regression
+        run: node --test flyxj-server/v3/tests/integration.test.js flyxj-server/v3/tests/order-actions.test.js flyxj-server/v3/tests/v32-api-smoke.test.js flyxj-server/v3/tests/v35-private-chat.test.js
