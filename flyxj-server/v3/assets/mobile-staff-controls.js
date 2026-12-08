@@ -123,7 +123,6 @@
     };
    }
    render();
-   const feedback=$('fx9ControlsFeedback');
    if(feedback&&user.role==='staff')feedback.textContent='✓ Ready to save shipping ID, making cost and shipping cost.';
   }catch(e){
    const feedback=$('fx9ControlsFeedback');
